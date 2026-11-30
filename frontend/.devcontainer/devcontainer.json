@@ -6,6 +6,9 @@
   "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/frontend,type=bind",
   "workspaceFolder": "/workspaces/frontend",
   "remoteUser": "node",
+  "containerEnv": {
+    "SEARCH_API_TARGET": "http://host.docker.internal:8000"
+  },
   "mounts": [
     "source=${devcontainerId}-node_modules,target=/workspaces/frontend/node_modules,type=volume"
   ],

@@ -11,4 +11,12 @@ import tailwindcss from '@tailwindcss/vite';
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  server: {
+    proxy: {
+      '^/api/search(?:\\?|$)': {
+        target: process.env.SEARCH_API_TARGET || 'http://backend:8000',
+        rewrite: (path) => path.slice('/api'.length),
+      },
+    },
+  },
 })

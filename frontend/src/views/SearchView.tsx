@@ -1,40 +1,76 @@
-
+import { useEffect, useRef } from 'react'
+import type { FormEvent } from 'react'
+import { useNavigate, useNavigation } from 'react-router-dom'
 
 function SearchView (){
+    const searchInput = useRef<HTMLInputElement>(null)
+    const navigate = useNavigate()
+    const navigation = useNavigation()
+    const isSearching = navigation.location?.pathname === '/results'
+
+    function submitSearch(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault()
+        const query = searchInput.current?.value.trim()
+        if (!query) {
+            searchInput.current?.focus()
+            return
+        }
+
+        void navigate({ pathname: '/results', search: new URLSearchParams({ q: query }).toString() })
+    }
+
+    useEffect(() => {
+        function focusSearch(event: KeyboardEvent) {
+            if (!event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.key.toLowerCase() !== 'k') return
+
+            event.preventDefault()
+            searchInput.current?.focus()
+        }
+
+        window.addEventListener('keydown', focusSearch)
+        return () => window.removeEventListener('keydown', focusSearch)
+    }, [])
 
     return(
-        <>
-            {/*search field form*/}
-            <label className="input">
-                <svg className="h-[1em] opacity-50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                    <g
-                    strokeLinejoin="round"
-                    strokeLinecap="round"
-                    strokeWidth="2.5"
-                    fill="none"
-                    stroke="currentColor"
-                    >
-                    <circle cx="11" cy="11" r="8"></circle>
-                    <path d="m21 21-4.3-4.3"></path>
-                    </g>
-                </svg>
-                <input type="search" className="grow" placeholder="Search" />
-                <kbd className="kbd kbd-sm">⌘</kbd>
-                <kbd className="kbd kbd-sm">K</kbd>
-            </label>
-            <div>
-            {/*keyword search button*/}
-                keyword search
-                <input type="checkbox" defaultChecked className="toggle" />
-            {/*semantic search button*/}
-                semantic search
-                <button className="btn btn-outline btn-primary">Search</button>
-            </div>
+        <main className="mx-auto flex w-full max-w-2xl flex-col px-4 py-12 sm:px-6 sm:py-20">
+            <form role="search" onSubmit={submitSearch}>
+                <label className="input input-lg w-full">
+                    <svg className="h-[1em] opacity-50" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
+                        <g strokeLinejoin="round" strokeLinecap="round" strokeWidth="2.5" fill="none" stroke="currentColor">
+                            <circle cx="11" cy="11" r="8" />
+                            <path d="m21 21-4.3-4.3" />
+                        </g>
+                    </svg>
+                    <input
+                        ref={searchInput}
+                        type="search"
+                        className="min-w-0 grow"
+                        placeholder="Search"
+                        aria-label="Search for experts"
+                        aria-keyshortcuts="Meta+K"
+                        required
+                    />
+                    <kbd className="kbd kbd-sm" aria-hidden="true">⌘</kbd>
+                    <kbd className="kbd kbd-sm" aria-hidden="true">K</kbd>
+                </label>
+                <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+                        <span>keyword search</span>
+                        <input type="checkbox" defaultChecked className="toggle" aria-label="Semantic search" />
+                        <span>semantic search</span>
+                    </div>
+                    <button type="submit" className="btn btn-outline btn-primary sm:shrink-0" disabled={isSearching}>
+                        {isSearching ? 'Searching…' : 'Search'}
+                    </button>
+                </div>
+            </form>
             {/*chat with DarIA Guidance Agent*/}
-            <div className="aura">
-                <button className="btn">Chat with DarIA Guidance Agent</button>
+            <div className="mt-8 flex justify-center border-t border-base-300 pt-6">
+                <div className="aura">
+                    <button className="btn">Chat with DarIA Guidance Agent</button>
+                </div>
             </div>
-        </>
+        </main>
     )
 }
 

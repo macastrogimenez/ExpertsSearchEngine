@@ -6,6 +6,7 @@ import AboutView from './views/AboutView.tsx'
 import ChatView from './views/ChatView.tsx'
 import ExpertDetailView from './views/ExpertDetailView.tsx'
 import ResultsView from './views/ResultsView.tsx'
+import { loadSearchResults } from './search.ts'
 import './main.css'
 import Navbar from './navbar/Navbar.tsx'
 
@@ -22,7 +23,12 @@ const router = createBrowserRouter([
       { path: 'about', element: <AboutView /> },
       { path: 'chat', element: <ChatView /> },
       { path: 'experts/:id', element: <ExpertDetailView /> },
-      { path: 'results/:query', element: <ResultsView /> },
+      {
+        path: 'results/:query?',
+        loader: loadSearchResults,
+        element: <ResultsView />,
+        hydrateFallbackElement: <p role="status" className="mx-auto max-w-3xl px-4 py-12 sm:px-6">Searching…</p>,
+      },
     ],
   },
 ])

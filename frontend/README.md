@@ -47,6 +47,13 @@ using the repository root README when you need them. The root Compose
 `front-end` service is a separate way to run Vite; stop it before running the
 dev container's server if it already occupies host port 5173.
 
+The browser sends searches to `/api/search` on the Vite server. Vite forwards
+them to `/search` on `http://backend:8000` by default for the Compose frontend.
+The VS Code dev container sets `SEARCH_API_TARGET` to
+`http://host.docker.internal:8000` to reach the backend published on host port
+8000. To use the host backend from an existing dev container before rebuilding,
+start Vite with `SEARCH_API_TARGET=http://host.docker.internal:8000 npm run dev -- --host 0.0.0.0`.
+
 ## Vite template reference
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
