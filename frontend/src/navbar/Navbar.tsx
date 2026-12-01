@@ -1,7 +1,13 @@
+import { useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 function Navbar (){
     const navigate = useNavigate();
+    const expertMenu = useRef<HTMLDetailsElement>(null);
+
+    function closeExpertMenu() {
+        if (expertMenu.current) expertMenu.current.open = false;
+    }
 
     return (
         <>
@@ -18,11 +24,11 @@ function Navbar (){
                     <ul className="menu menu-horizontal px-1">
                         <li><Link to={"/"}>Home</Link></li>
                         <li>
-                            <details>
+                            <details ref={expertMenu}>
                                 <summary>Find an expert</summary>
                                 <ul className="p-2 bg-base-100 w-40 z-1">
-                                    <li><Link to={"/"}>Search</Link></li>
-                                    <li><Link to={"/chat"}>Chat</Link></li>
+                                    <li><Link to={"/"} onClick={closeExpertMenu}>Search</Link></li>
+                                    <li><Link to={"/chat"} onClick={closeExpertMenu}>Chat</Link></li>
                                 </ul>
                             </details>
                         </li>

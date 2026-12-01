@@ -144,3 +144,27 @@ curl http://localhost:11434/api/embed \
     "input": "search_query: machine learning"
   }'
 ```
+
+## Local LLM
+
+In your Mac terminal:
+
+```bash
+ollama pull qwen3.5:9b
+```
+
+To test it interactively:
+```bash
+ollama run qwen3.5:9b
+```
+
+Access the local server
+
+Ollama normally starts its HTTP server automatically when its desktop application is running. If you are running Ollama manually instead, start it with:
+```bash
+OLLAMA_HOST=127.0.0.1:8081 ollama serve
+```
+
+By default, the endpoint is:
+
+http://localhost:8081/api/chat
