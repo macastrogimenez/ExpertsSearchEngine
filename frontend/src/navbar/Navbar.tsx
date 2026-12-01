@@ -1,6 +1,8 @@
-import { Link} from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 function Navbar (){
+    const navigate = useNavigate();
+
     return (
         <>
             <div className="navbar bg-base-100 shadow-sm">
@@ -28,7 +30,9 @@ function Navbar (){
                     </ul>
                 </div>
                 <div className="navbar-end">
-                    <a className="btn">Back</a>
+                    <button type="button" className="btn" onClick={() => void navigate(-1)}>
+                        Back
+                    </button>
                 </div>
             </div>
         </>
