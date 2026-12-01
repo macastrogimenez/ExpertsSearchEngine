@@ -12,6 +12,7 @@ services:
     environment:
       OLLAMA_URL: http://ollama:11434
       BM25_INDEX_ROOT: /app/whoosh
+      SEMANTIC_SEARCH_URL: ${SEMANTIC_SEARCH_URL:-http://embedding-processor:8080}
     volumes:
       - backend-data:/app/whoosh
     ports:

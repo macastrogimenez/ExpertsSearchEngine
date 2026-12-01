@@ -1,5 +1,10 @@
+import json
+import os
+from urllib.error import URLError
+from urllib.parse import urlencode
+from urllib.request import urlopen
 
-from fastapi import FastAPI, Query
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
@@ -11,12 +16,13 @@ from courses import get_courses_by_person
 from persons import get_person_data
 
 MAX_RESULTS = 20
+SEMANTIC_SEARCH_URL = os.getenv("SEMANTIC_SEARCH_URL", "http://localhost:8080").rstrip("/")
 
 
 app = FastAPI(
     title="Expert Search API",
     version="1.0.0",
-    description="API for expert retrieval using Whoosh and PostgreSQL",
+    description="API for BM25 and semantic expert retrieval",
 )
 
 app.add_middleware(
@@ -41,6 +47,7 @@ def root():
     return {
         "message": "Expert Search API is running",
         "search_endpoint": "/search?q=machine%20learning&limit=10",
+        "semantic_search_endpoint": "/semanticSearch?q=machine%20learning&limit=10",
         "max_limit": MAX_RESULTS,
     }
 
@@ -62,6 +69,26 @@ def search(
     ),
 ):
     return search_people(q, limit=limit)
+
+
+@app.get("/semanticSearch")
+def semantic_search(
+    q: str = Query(..., min_length=1, description="Search query"),
+    limit: int = Query(10, ge=1, le=100, description="Maximum number of experts"),
+):
+    if not q.strip():
+        raise HTTPException(status_code=422, detail="Search query cannot be blank")
+
+    params = urlencode({"query": q, "limit": limit})
+    try:
+        with urlopen(f"{SEMANTIC_SEARCH_URL}/semanticSearch?{params}", timeout=60) as response:
+            return json.load(response)
+    except (OSError, ValueError) as exc:
+        if isinstance(exc, TimeoutError) or (
+            isinstance(exc, URLError) and isinstance(exc.reason, TimeoutError)
+        ):
+            raise HTTPException(status_code=504, detail="Semantic search timed out") from exc
+        raise HTTPException(status_code=502, detail="Semantic search service failed") from exc
 
 
 # ---------- PAPER DATA ----------

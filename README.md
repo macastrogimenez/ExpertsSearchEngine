@@ -18,6 +18,31 @@ already running container.
 docker exec experts-backend python /app/search.py
 ```
 
+### Semantic search through the Python API
+
+With the Java semantic search service running, start or rebuild the Python API with
+`docker compose up -d --build backend`. The frontend can call
+`GET /semanticSearch?q=machine%20learning&limit=10` on port 8000, the same
+backend it uses for BM25. The limit defaults to 10 and accepts 1–100. The
+response contains `query` and the ranked `experts` list.
+
+The Python API uses `SEMANTIC_SEARCH_URL` as the Java service base URL.
+It defaults to `http://localhost:8080` when run locally. The root Compose
+file defaults to `http://embedding-processor:8080` on the shared Docker
+network. The Java service must use a Milvus collection with indexed documents
+to return experts.
+
+If you indexed the checked-in exports using [section 2.2.3](#223-evaluating-weights-with-the-checked-in-exports),
+point the Python API at that search instance. If another container already
+uses host port 8000, stop it before starting this backend.
+
+```bash
+SEMANTIC_SEARCH_URL=http://experts-export-search:8080 docker compose up -d --build backend
+curl --get 'http://localhost:8000/semanticSearch' \
+  --data-urlencode 'q=machine learning' \
+  --data-urlencode 'limit=3'
+```
+
 ## 2. Backend: Semantic Search Engine (and document-to-embedding service)
 
 This Java application has two functions:
