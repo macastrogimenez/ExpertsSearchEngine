@@ -30,10 +30,14 @@ services:
       # Milvus runs in the separate milvus/docker-compose.yml stack.
       MILVUS_URL: ${MILVUS_URL:-http://host.docker.internal:19530}
       MILVUS_TOKEN: ${MILVUS_TOKEN:-root:Milvus}
+      SEMANTIC_PEOPLE_EXPORT: /app/data/persons.JSON
       DB_HOST: ${DB_HOST:-}
       DB_NAME: ${DB_NAME:-}
       DB_USERNAME: ${DB_USERNAME:-}
       DB_PASSWORD: ${DB_PASSWORD:-}
+      DB_SSLMODE: ${DB_SSLMODE:-prefer}
+    volumes:
+      - "./data collection/PureJSONs/persons.JSON:/app/data/persons.JSON:ro"
     depends_on:
       - ollama
     ports:
