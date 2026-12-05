@@ -180,22 +180,24 @@ application with Java 21 and copies the application and dependencies into a Java
 
 Run these commands from the repository root. First load the PostgreSQL settings
 (`DB_HOST`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`) from the root `env.sh` shared
-with the Python backend. Use `env.sh.example` as the template. The root script
-is outside both service build contexts and is ignored by Git.
+with the Python.
 For further information on how to load the `env.sh` file, check the following [Notion page](https://app.notion.com/p/Embedding-processor-3f9863b9ac2e80eb8c56e037aa1dac32?source=copy_link#3f9863b9ac2e809ea85cfd0d9c501171)
 
 ```Bash
-set -a
-source ./env.sh
-set +a
-
-docker compose build embedding-processor
-sh frontend/.devcontainer/initialize-network.sh
-docker compose -f milvus/docker-compose.yml up -d --wait
-docker compose up -d ollama
-docker compose exec ollama ollama pull nomic-embed-text
-docker compose run --rm --build embedding-processor embeddingGen
+bash scripts/generate-embeddings.sh
 ```
+
+The script loads and exports the root `env.sh` (or uses variables already
+exported in the terminal), checks the required database settings, creates the
+shared network, and waits for Milvus to become healthy before running the batch.
+If Milvus startup fails, it prints the service status and recent Milvus logs
+and stops before embedding generation.
+
+An `UnknownHostException: milvus` from the processor can occur when the Milvus
+container has exited and therefore has no active DNS address on the shared
+network. Check `docker compose -f milvus/docker-compose.yml ps -a` and
+`docker compose -f milvus/docker-compose.yml logs --tail 100 standalone` first.
+The expected URL is `MILVUS_URL=http://milvus:19530`.
 
 ### 2.2 Running semantic search engine
 
