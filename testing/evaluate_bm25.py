@@ -21,10 +21,6 @@ import sys
 BACKEND_DIR = Path(__file__).resolve().parent.parent / "backend"
 sys.path.insert(0, str(BACKEND_DIR))
 
-from bm25_baseline import INDEX_PATH, combsum, search_documents
-from bm25_discounted import discounted_combsum
-
-
 def normalize_name(value: str) -> str:
     value = unicodedata.normalize('NFKC', value or '').casefold()
     return re.sub(r'\s+', ' ', value).strip()
@@ -46,6 +42,9 @@ def known_positive_metrics(results: list[dict], expected: set[str], k: int) -> d
 
 
 def main() -> None:
+    from bm25_baseline import INDEX_PATH, combsum, search_documents
+    from bm25_discounted import discounted_combsum
+
     p = argparse.ArgumentParser()
     p.add_argument('--queries', type=Path, required=True)
     p.add_argument('--output', type=Path, default=Path('bm25_results'))

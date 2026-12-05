@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.sql.Array;
 import java.util.List;
+import java.util.Properties;
 
 import org.springframework.boot.SpringApplication;
 public class Main 
@@ -39,12 +40,16 @@ public class Main
                 ){
                     milvusRepository.initializeCollection();
     
-                    // following 5 lines connect to the DB    
+                    Properties connectionProperties = new Properties();
+                    connectionProperties.setProperty("user", username);
+                    connectionProperties.setProperty("password", password);
+                    connectionProperties.setProperty(
+                        "sslmode", System.getenv().getOrDefault("DB_SSLMODE", "prefer")
+                    );
                     try (Connection connection =
                                 DriverManager.getConnection(
                                         url,
-                                        username,
-                                        password)) 
+                                        connectionProperties))
                         {
                             System.out.println("Connected!");
                             

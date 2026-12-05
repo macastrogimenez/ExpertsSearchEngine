@@ -27,13 +27,13 @@ public class MilvusRepository implements AutoCloseable {
     
     private static final String COLLECTION = "academic_documents";
     private static final String TEST_COLLECTION = "test";
-    private boolean test = false;
+    private final String collectionName;
     private static final int DIMENSIONS = 768;
     private final MilvusClientV2 client;
     private final Gson gson = new Gson();
 
     public MilvusRepository (boolean test){
-        this.test = test;
+        this.collectionName = test ? TEST_COLLECTION : System.getenv().getOrDefault("MILVUS_COLLECTION", COLLECTION);
         String uri = System.getenv().getOrDefault(
             "MILVUS_URL", "http://localhost:19530"
         );
@@ -53,7 +53,7 @@ public class MilvusRepository implements AutoCloseable {
         //this.dropCollection();
         boolean exists = client.hasCollection(
             HasCollectionReq.builder()
-                .collectionName(test ? TEST_COLLECTION : COLLECTION)
+                .collectionName(collectionName)
                 .build()   
         );
 
@@ -129,25 +129,25 @@ public class MilvusRepository implements AutoCloseable {
 
             client.createCollection(
                 CreateCollectionReq.builder()
-                .collectionName(test ? TEST_COLLECTION : COLLECTION)
+                .collectionName(collectionName)
                 .collectionSchema(schema)
                 .indexParams(List.of(index))
                 .build()
             );
 
-            System.out.printf("Created the collection: %s", test ? TEST_COLLECTION : COLLECTION);
+            System.out.printf("Created the collection: %s", collectionName);
         }
 
         boolean loaded = client.getLoadState(
             GetLoadStateReq.builder()
-            .collectionName(test ? TEST_COLLECTION : COLLECTION)
+            .collectionName(collectionName)
             .build()
         );
 
         if (loaded == false) {
             client.loadCollection(
                 LoadCollectionReq.builder()
-                    .collectionName(test ? TEST_COLLECTION : COLLECTION)
+                    .collectionName(collectionName)
                     .build()
             );
         }
@@ -257,12 +257,12 @@ public class MilvusRepository implements AutoCloseable {
         // 12. client upsert rows 
         client.upsert(
             UpsertReq.builder()
-                .collectionName(test ? TEST_COLLECTION : COLLECTION)
+                .collectionName(collectionName)
                 .data(rows)
                 .build()   
         );
 
-        System.out.printf("\n%d documents have been inserted in Milvus collection: %s", documents.size(), test ? TEST_COLLECTION : COLLECTION);
+        System.out.printf("\n%d documents have been inserted in Milvus collection: %s", documents.size(), collectionName);
         // 13. if success return docs inserted
     }
 
@@ -282,7 +282,7 @@ public class MilvusRepository implements AutoCloseable {
         // 3. construct response using SearchResp
         SearchResp response = client.search(
             SearchReq.builder()
-            .collectionName(test ? TEST_COLLECTION : COLLECTION)
+            .collectionName(collectionName)
             .annsField("embeddings")
             .data(List.of(qE))
             .limit(topK)
@@ -341,7 +341,7 @@ public class MilvusRepository implements AutoCloseable {
 
     public void dropCollection(){
         DropCollectionReq dropCollectionParam = DropCollectionReq.builder()
-        .collectionName(test ? TEST_COLLECTION : COLLECTION)
+        .collectionName(collectionName)
         .build();
 
         client.dropCollection(dropCollectionParam);
@@ -361,7 +361,7 @@ public class MilvusRepository implements AutoCloseable {
         // 3. construct response using SearchResp
         SearchResp response = client.search(
             SearchReq.builder()
-            .collectionName(test ? TEST_COLLECTION : COLLECTION)
+            .collectionName(collectionName)
             .annsField("embeddings")
             .data(List.of(qE))
             .limit(topK)
@@ -369,6 +369,8 @@ public class MilvusRepository implements AutoCloseable {
                 List.of(
                     "document_type",
                     "document_id",
+                    "title",
+                    "snippet",
                     "contributors"
                 )
             )
@@ -393,7 +395,7 @@ public class MilvusRepository implements AutoCloseable {
             String docType = metadata.get("document_type").toString();
             String docId = metadata.get("document_id").toString();
             String docTitle = metadata.get("title").toString();
-            String docSnippet = metadata.get("snippet").toString();
+            String docSnippet = metadata.get("snippet") instanceof String snippet ? snippet : null;
             float score = sr.getScore();
 
             List<String> contributors = new ArrayList<>();

@@ -1,0 +1,148 @@
+{
+  "url": "http://localhost:8081",
+  "queries_file": "/Users/izahetmanowska/Desktop/ExpertsSearchEngine/testing/test_queries_final.csv",
+  "people_file": "/Users/izahetmanowska/Desktop/ExpertsSearchEngine/data collection/PureJSONs/persons.JSON",
+  "queries": 452,
+  "unique_queries": 427,
+  "top_k": 10,
+  "configurations": [
+    {
+      "paper_weight": 1.0,
+      "project_weight": 1.0,
+      "course_weight": 1.0
+    },
+    {
+      "paper_weight": 1.0,
+      "project_weight": 1.0,
+      "course_weight": 2
+    },
+    {
+      "paper_weight": 1.0,
+      "project_weight": 1.0,
+      "course_weight": 3
+    },
+    {
+      "paper_weight": 1.0,
+      "project_weight": 2,
+      "course_weight": 1.0
+    },
+    {
+      "paper_weight": 1.0,
+      "project_weight": 2,
+      "course_weight": 2
+    },
+    {
+      "paper_weight": 1.0,
+      "project_weight": 2,
+      "course_weight": 3
+    },
+    {
+      "paper_weight": 1.0,
+      "project_weight": 3,
+      "course_weight": 1.0
+    },
+    {
+      "paper_weight": 1.0,
+      "project_weight": 3,
+      "course_weight": 2
+    },
+    {
+      "paper_weight": 1.0,
+      "project_weight": 3,
+      "course_weight": 3
+    },
+    {
+      "paper_weight": 2,
+      "project_weight": 1.0,
+      "course_weight": 1.0
+    },
+    {
+      "paper_weight": 2,
+      "project_weight": 1.0,
+      "course_weight": 2
+    },
+    {
+      "paper_weight": 2,
+      "project_weight": 1.0,
+      "course_weight": 3
+    },
+    {
+      "paper_weight": 2,
+      "project_weight": 2,
+      "course_weight": 1.0
+    },
+    {
+      "paper_weight": 2,
+      "project_weight": 2,
+      "course_weight": 2
+    },
+    {
+      "paper_weight": 2,
+      "project_weight": 2,
+      "course_weight": 3
+    },
+    {
+      "paper_weight": 2,
+      "project_weight": 3,
+      "course_weight": 1.0
+    },
+    {
+      "paper_weight": 2,
+      "project_weight": 3,
+      "course_weight": 2
+    },
+    {
+      "paper_weight": 2,
+      "project_weight": 3,
+      "course_weight": 3
+    },
+    {
+      "paper_weight": 3,
+      "project_weight": 1.0,
+      "course_weight": 1.0
+    },
+    {
+      "paper_weight": 3,
+      "project_weight": 1.0,
+      "course_weight": 2
+    },
+    {
+      "paper_weight": 3,
+      "project_weight": 1.0,
+      "course_weight": 3
+    },
+    {
+      "paper_weight": 3,
+      "project_weight": 2,
+      "course_weight": 1.0
+    },
+    {
+      "paper_weight": 3,
+      "project_weight": 2,
+      "course_weight": 2
+    },
+    {
+      "paper_weight": 3,
+      "project_weight": 2,
+      "course_weight": 3
+    },
+    {
+      "paper_weight": 3,
+      "project_weight": 3,
+      "course_weight": 1.0
+    },
+    {
+      "paper_weight": 3,
+      "project_weight": 3,
+      "course_weight": 2
+    },
+    {
+      "paper_weight": 3,
+      "project_weight": 3,
+      "course_weight": 3
+    }
+  ],
+  "unresolved_contributor_ids": [],
+  "aggregation": "Sum of weighted cosine scores per expert over distinct type/ID documents",
+  "labels": "Incomplete known positives from expected_experts"
+}
