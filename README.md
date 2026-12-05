@@ -24,20 +24,29 @@ host Qwen is reachable from the host at `http://localhost:8081`.
 
 ### Start the services from a host terminal
 
-1. Copy `.env.example` to `.env` and fill in the database settings and exact
-   installed Qwen model tag. Alternatively, export the settings in the same
-   host terminal that runs Compose. To load the existing script:
+1. Manually create `env.sh` at the repository root using the data on [this Notion page](https://app.notion.com/p/Embedding-processor-3f9863b9ac2e80eb8c56e037aa1dac32?source=copy_link#3f9863b9ac2e809ea85cfd0d9c501171). Load the
+   assignments into the same host terminal that will run Compose:
 
    ```bash
    set -a
-   source embeddingProcessor/env.sh
+   source ./env.sh
    set +a
    ```
 
-   Compose maps `DB_USERNAME` to Python's `DB_USER` and Java's `DB_USERNAME`.
+   Both Python and Java read `DB_HOST`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`,
+   and `DB_SSLMODE` from their process environments. Python reads these directly
+   when connecting; there is no `DB_CONFIG` file or built-in database credential.
+   `DB_SSLMODE` defaults to `prefer`; the backend also supports `DB_PORT`
+   (default `5432`). `set -a` exports the assignments in `env.sh` so Compose can
+   pass them into both containers. Compose does not automatically source shell
+   scripts. `env.sh` is ignored by Git and is not copied into the service images.
    The frontend devcontainer does not need database credentials. For the shared
    network, leave `SEMANTIC_SEARCH_URL` and `MILVUS_URL` at the defaults above;
    an exported value from an older setup overrides those defaults.
+
+   After creating `env.sh`, source it again and run
+   `docker compose up -d --build backend embedding-processor` to apply the values.
+   Restarting existing containers alone does not update their environment.
 
 2. Start host Ollama on port 8081, accepting container connections:
 
@@ -170,13 +179,14 @@ application with Java 21 and copies the application and dependencies into a Java
 21 runtime image. Integration tests are not run during the image build.
 
 Run these commands from the repository root. First load the PostgreSQL settings
-(`DB_HOST`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`) from your local `env.sh`. 
-The script and `.env` files are excluded from the image build context.
+(`DB_HOST`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`) from the root `env.sh` shared
+with the Python backend. Use `env.sh.example` as the template. The root script
+is outside both service build contexts and is ignored by Git.
 For further information on how to load the `env.sh` file, check the following [Notion page](https://app.notion.com/p/Embedding-processor-3f9863b9ac2e80eb8c56e037aa1dac32?source=copy_link#3f9863b9ac2e809ea85cfd0d9c501171)
 
 ```Bash
 set -a
-source embeddingProcessor/env.sh
+source ./env.sh
 set +a
 
 docker compose build embedding-processor
@@ -191,7 +201,7 @@ docker compose run --rm --build embedding-processor embeddingGen
 
 ```Bash
 set -a
-source embeddingProcessor/env.sh
+source ./env.sh
 set +a
 
 sh frontend/.devcontainer/initialize-network.sh

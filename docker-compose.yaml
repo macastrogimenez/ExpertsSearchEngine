@@ -18,8 +18,8 @@ services:
       QWEN_MODEL: ${QWEN_MODEL:-qwen3.5:9b}
       DB_HOST: ${DB_HOST:-}
       DB_NAME: ${DB_NAME:-}
-      # Python's database client calls this DB_USER; Java uses DB_USERNAME.
-      DB_USER: ${DB_USERNAME:-}
+      DB_USERNAME: ${DB_USERNAME:-}
+      DB_PORT: ${DB_PORT:-5432}
       DB_PASSWORD: ${DB_PASSWORD:-}
       DB_SSLMODE: ${DB_SSLMODE:-prefer}
     extra_hosts:

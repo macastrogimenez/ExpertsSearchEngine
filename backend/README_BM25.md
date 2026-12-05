@@ -17,6 +17,11 @@ python bm25_final.py validate
 
 This creates `backend/whoosh_bm25_final_index/`.
 
+To rebuild the baseline from PostgreSQL, first load the root `env.sh` into your
+shell (`set -a; source ../env.sh; set +a` when running from `backend/`). Python
+uses `DB_HOST`, `DB_NAME`, `DB_USERNAME`, and `DB_PASSWORD` directly, with optional
+`DB_PORT` and `DB_SSLMODE` defaulting to `5432` and `prefer`.
+
 ## Docker Compose setup
 
 The root `docker-compose.yaml` stores the indexes in the named Docker volume
@@ -39,6 +44,10 @@ file, which defines the backend build context and index volume.
 Build the baseline only if the Docker volume does not already contain it.
 
 ```bash
+set -a
+source ../env.sh
+set +a
+
 sh ../frontend/.devcontainer/initialize-network.sh
 docker compose -f ../docker-compose.yaml up -d --build backend
 docker compose -f ../docker-compose.yaml exec backend python bm25_baseline.py build
