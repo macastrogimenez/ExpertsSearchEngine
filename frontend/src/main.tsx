@@ -13,10 +13,10 @@ import Navbar from './navbar/Navbar.tsx'
 const router = createBrowserRouter([
   {
     element: (
-      <>
+      <div className="flex h-dvh flex-col">
         <Navbar />
         <Outlet />
-      </>
+      </div>
     ),
     children: [
       { index: true, element: <SearchView /> },

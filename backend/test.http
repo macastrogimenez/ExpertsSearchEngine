@@ -1,4 +1,17 @@
 ###
+// 200: find experts and generate an answer using host Ollama
+POST http://127.0.0.1:8000/chat HTTP/1.1
+Content-Type: application/json
+
+{
+  "query": "machine learning"
+}
+
+###
+// 200: endpoint used by the Qwen search_experts tool
+GET http://127.0.0.1:8000/search?q=machine%20learning&limit=40 HTTP/1.1
+
+###
 // 200: test endpoint /search for term "marco carbone"
 GET http://127.0.0.1:8000/search?q=toine%20bogers&limit=15 HTTP/1.1
 

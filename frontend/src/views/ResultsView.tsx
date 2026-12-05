@@ -72,6 +72,9 @@ export default function ResultsView() {
                   <p className="text-sm text-base-content/70">
                     {expert.matched_document_count} matching {expert.matched_document_count === 1 ? 'document' : 'documents'}
                   </p>
+                  <Link to={`/experts/${expert.uuid}`}>
+                    View details
+                  </Link>
                 </div>
               </li>
             )

@@ -1,22 +1,25 @@
-// @ts-ignore -- The Tailwind Vite plugin is installed in Docker's node_modules volume.
+import { lookup } from 'node:dns/promises'
+
 import react from '@vitejs/plugin-react'
-
-// @ts-ignore -- The Tailwind Vite plugin is installed in Docker's node_modules volume.
 import { defineConfig } from 'vite'
-
-// @ts-ignore -- The Tailwind Vite plugin is installed in Docker's node_modules volume.
-import tailwindcss from '@tailwindcss/vite';
-
+import tailwindcss from '@tailwindcss/vite'
 
 // https://vite.dev/config/
-export default defineConfig({
-  plugins: [react(), tailwindcss()],
-  server: {
-    proxy: {
-      '^/api/search(?:\\?|$)': {
-        target: process.env.SEARCH_API_TARGET || 'http://backend:8000',
-        rewrite: (path) => path.slice('/api'.length),
+export default defineConfig(async () => {
+  const target = process.env.SEARCH_API_TARGET || await lookup('backend').then(
+    () => 'http://backend:8000',
+    () => 'http://localhost:8000',
+  )
+
+  return {
+    plugins: [react(), tailwindcss()],
+    server: {
+      proxy: {
+        '^/api/(?:search|chat)(?:\\?|$)': {
+          target,
+          rewrite: (path: string) => path.slice('/api'.length),
+        },
       },
     },
-  },
+  }
 })
