@@ -1,10 +1,18 @@
-import psycopg
+import os
 from typing import Any
-from dbconfig import DB_CONFIG
+
+import psycopg
 
 
 def get_person_data(person_uuid: str) -> list[dict[str, Any]]:
-    with psycopg.connect(**DB_CONFIG) as conn:
+    with psycopg.connect(
+        host=os.environ["DB_HOST"],
+        dbname=os.environ["DB_NAME"],
+        user=os.environ["DB_USERNAME"],
+        password=os.environ["DB_PASSWORD"],
+        port=os.environ.get("DB_PORT", "5432"),
+        sslmode=os.environ.get("DB_SSLMODE", "prefer"),
+    ) as conn:
         with conn.cursor() as cur:
             cur.execute(
                 """

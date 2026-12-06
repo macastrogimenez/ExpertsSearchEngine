@@ -11,9 +11,19 @@ services:
     build:
       context: ./backend
     environment:
-      OLLAMA_URL: http://ollama:11434
       BM25_INDEX_ROOT: /app/whoosh
       SEMANTIC_SEARCH_URL: ${SEMANTIC_SEARCH_URL:-http://embedding-processor:8080}
+      # Chat uses host Ollama; embedding-processor uses the Ollama container.
+      QWEN_OLLAMA_URL: ${QWEN_OLLAMA_URL:-http://host.docker.internal:8081/api/chat}
+      QWEN_MODEL: ${QWEN_MODEL:-qwen3.5:9b}
+      DB_HOST: ${DB_HOST:-}
+      DB_NAME: ${DB_NAME:-}
+      DB_USERNAME: ${DB_USERNAME:-}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_PASSWORD: ${DB_PASSWORD:-}
+      DB_SSLMODE: ${DB_SSLMODE:-prefer}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - backend-data:/app/whoosh
     ports:
@@ -29,8 +39,8 @@ services:
       context: ./embeddingProcessor
     environment:
       OLLAMA_URL: http://ollama:11434
-      # Milvus runs in a separate Compose stack
-      MILVUS_URL: ${MILVUS_URL:-http://host.docker.internal:19530}
+      # The separate Milvus stack joins the shared application network.
+      MILVUS_URL: ${MILVUS_URL:-http://milvus:19530}
       MILVUS_TOKEN: ${MILVUS_TOKEN:-root:Milvus}
       SEMANTIC_PEOPLE_EXPORT: /app/data/persons.JSON
       DB_HOST: ${DB_HOST:-}
@@ -42,10 +52,14 @@ services:
       - "./data collection/PureJSONs/persons.JSON:/app/data/persons.JSON:ro"
     depends_on:
       - ollama
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "8080:8080"
 
   front-end:
+    # VS Code's devcontainer is the default frontend development environment.
+    profiles: ["frontend"]
     image: node:24-alpine
     working_dir: /app
     volumes:
@@ -54,9 +68,17 @@ services:
     ports:
       - "5173:5173"
     environment:
-      BACKEND_URL: http://backend:8000
-    command: npm run dev -- --host 0.0.0.0
+      SEARCH_API_TARGET: http://backend:8000
+    depends_on:
+      - backend
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0 --strictPort"
+
+networks:
+  default:
+    name: experts-search-dev
+    external: true
 
 volumes:
   ollama-data:
   frontend-node-modules:
+  backend-data:
