@@ -15,7 +15,8 @@ services:
       BM25_INDEX_ROOT: /app/whoosh
       QWEN_OLLAMA_URL: ${QWEN_OLLAMA_URL:-http://host.docker.internal:8081/api/chat}
       QWEN_MODEL: ${QWEN_MODEL:-qwen3.5:9b}
-    extra_hosts:
+      SEMANTIC_SEARCH_URL: ${SEMANTIC_SEARCH_URL:-http://embedding-processor:8080}
+    extra_hosts: 
       - "host.docker.internal:host-gateway"
     volumes:
       - backend-data:/app/whoosh
@@ -35,10 +36,14 @@ services:
       # Milvus runs in a separate Compose stack
       MILVUS_URL: ${MILVUS_URL:-http://host.docker.internal:19530}
       MILVUS_TOKEN: ${MILVUS_TOKEN:-root:Milvus}
+      SEMANTIC_PEOPLE_EXPORT: /app/data/persons.JSON
       DB_HOST: ${DB_HOST:-}
       DB_NAME: ${DB_NAME:-}
       DB_USERNAME: ${DB_USERNAME:-}
       DB_PASSWORD: ${DB_PASSWORD:-}
+      DB_SSLMODE: ${DB_SSLMODE:-prefer}
+    volumes:
+      - "./data collection/PureJSONs/persons.JSON:/app/data/persons.JSON:ro"
     depends_on:
       - ollama
     ports:

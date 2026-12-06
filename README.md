@@ -18,6 +18,31 @@ already running container.
 docker exec experts-backend python /app/search.py
 ```
 
+### Semantic search through the Python API
+
+With the Java semantic search service running, start or rebuild the Python API with
+`docker compose up -d --build backend`. The frontend can call
+`GET /semanticSearch?q=machine%20learning&limit=10` on port 8000, the same
+backend it uses for BM25. The limit defaults to 10 and accepts 1–100. The
+response contains `query` and the ranked `experts` list.
+
+The Python API uses `SEMANTIC_SEARCH_URL` as the Java service base URL.
+It defaults to `http://localhost:8080` when run locally. The root Compose
+file defaults to `http://embedding-processor:8080` on the shared Docker
+network. The Java service must use a Milvus collection with indexed documents
+to return experts.
+
+If you indexed the checked-in exports using [section 2.2.3](#223-evaluating-weights-with-the-checked-in-exports),
+point the Python API at that search instance. If another container already
+uses host port 8000, stop it before starting this backend.
+
+```bash
+SEMANTIC_SEARCH_URL=http://experts-export-search:8080 docker compose up -d --build backend
+curl --get 'http://localhost:8000/semanticSearch' \
+  --data-urlencode 'q=machine learning' \
+  --data-urlencode 'limit=3'
+```
+
 ## 2. Backend: Semantic Search Engine (and document-to-embedding service)
 
 This Java application has two functions:
@@ -72,9 +97,9 @@ PostgreSQL runs on your Mac, set `DB_HOST=host.docker.internal` before running i
 
 #### 2.2.1 Semantic Search API: Documentation
 
-The app listens on port 8080 and exposes its semantic search engine through two endpoints:
+The app listens on port 8080 and exposes document and expert search endpoints.
 
-##### GET /semanticSearch
+##### GET /semanticDocumentSearch
 
 Which takes two parameters:
 
@@ -83,13 +108,27 @@ Which takes two parameters:
   
 ##### GET /semanticSearchFiltered
 
-Which takes three parameters:
+Which takes two parameters:
 
 - (String) query: user query.
-- (int) K: number of results to be returned.
 - (String) filter: valid values are either 'paper', 'project' or 'course'
 
-##### VectorSearchResult - response to API requests to either endpoint
+The endpoint retrieves up to 47 papers, 5 projects, or 13 courses, using the
+85th percentile of the document count per expert from KAN-117.
+
+##### GET /semanticSearch
+
+Pass `query` and optionally `limit` (default 10, range 1–100). The endpoint
+retrieves the same document types and limits as filtered search. It sums the
+cosine scores of each expert's distinct matched documents with weights of
+**2 for papers, 3 for projects, and 1 for courses**. The response contains the
+query and a ranked `experts` list with up to three supporting documents per expert.
+Compose supplies the person export for name lookup. A contributor absent from
+the export has a null name.
+
+`/semanticExpertSearch` also serves the ranked expert response.
+
+##### Document search response
 
 Responses are a List of VectorSearchResult, which have the following structure:
 
@@ -97,6 +136,8 @@ Responses are a List of VectorSearchResult, which have the following structure:
 public record VectorSearchResult(
         String documentType,
         String documentId,
+        String title,
+        String snippet,
         List<String> contributors,
         float score
 ) {}
@@ -107,7 +148,7 @@ public record VectorSearchResult(
 Run this test from any terminal to check the semantic search is running:
 
 ```Bash
-curl --get 'http://localhost:8080/semanticSearch' \
+curl --get 'http://localhost:8080/semanticDocumentSearch' \
   --data-urlencode 'query=machine learning in agriculture' \
   --data-urlencode 'K=5'
 ```
@@ -115,9 +156,32 @@ curl --get 'http://localhost:8080/semanticSearch' \
 ```Bash
 curl --get 'http://localhost:8080/semanticSearchFiltered' \
   --data-urlencode 'query=ai in agriculture' \
-  --data-urlencode 'K=5' \
   --data-urlencode 'filter=paper'
 ```
+
+```bash
+curl --get 'http://localhost:8080/semanticSearch' \
+  --data-urlencode 'query=Experts in machine learning and robotics'
+```
+
+#### 2.2.3 Evaluating weights with the checked-in exports
+
+With the local Milvus and Ollama services running and `nomic-embed-text`
+installed, start a separate search instance and index the exports.
+
+```bash
+docker compose run -d --build --name experts-export-search \
+  -p 127.0.0.1:8081:8080 -e MILVUS_COLLECTION=academic_documents_exports \
+  embedding-processor search
+python3 testing/index_semantic_exports.py
+python3 testing/evaluate_semantic_weights.py --url http://localhost:8081 \
+  --output testing/semantic_weight_results_exports
+```
+
+The import uses the mapped Pure paper and project CSVs and the LearnIT course
+CSV. It includes papers and projects with a contributor UUID in the person
+export and courses with a teacher name that uniquely matches a person. The
+results measure performance on this export corpus.
 
 ### 2.4 Starting and testing the embedding model (NOT NEEDED if you already run steps 2.1 and 2.2)
 
