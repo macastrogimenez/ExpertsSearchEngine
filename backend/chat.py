@@ -15,7 +15,7 @@ QWEN_OLLAMA_URL = os.getenv(
     "QWEN_OLLAMA_URL", "http://host.docker.internal:8081/api/chat"
 )
 QWEN_MODEL = os.getenv("QWEN_MODEL", "qwen3.5:9b")
-EXPERT_SEARCH_URL = os.getenv("EXPERT_SEARCH_URL", "http://localhost:8000/search")
+EXPERT_SEARCH_URL = os.getenv("EXPERT_SEARCH_URL", "http://localhost:8000/semanticSearch")
 SEARCH_LIMIT = 40
 MAX_SEARCH_CALLS = 4
 
