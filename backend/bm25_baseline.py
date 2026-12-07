@@ -5,7 +5,8 @@ Run:
     python bm25_baseline.py validate
     python bm25_baseline.py search 'machine learning for healthcare' --limit 10
 
-Requires dbconfig.py exporting DB_CONFIG for psycopg.connect(**DB_CONFIG).
+Reads DB_HOST, DB_NAME, DB_USERNAME, and DB_PASSWORD from the environment.
+DB_PORT and DB_SSLMODE default to 5432 and prefer, respectively.
 """
 from __future__ import annotations
 
@@ -26,8 +27,6 @@ from whoosh.analysis import StandardAnalyzer
 from whoosh.fields import ID, STORED, TEXT, Schema
 from whoosh.qparser import MultifieldParser, OrGroup
 from whoosh.scoring import BM25F
-
-from dbconfig import DB_CONFIG
 
 INDEX_ROOT = Path(os.environ.get('BM25_INDEX_ROOT') or Path(__file__).resolve().parent)
 INDEX_PATH = INDEX_ROOT / 'whoosh_bm25_index'
@@ -53,7 +52,14 @@ def fetch_all(conn: psycopg.Connection, sql: str) -> list[dict[str, Any]]:
 
 def load_data() -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]]]:
     """Fetch documents independently from relationship tables to avoid duplicate indexing."""
-    with psycopg.connect(**DB_CONFIG) as conn:
+    with psycopg.connect(
+        host=os.environ["DB_HOST"],
+        dbname=os.environ["DB_NAME"],
+        user=os.environ["DB_USERNAME"],
+        password=os.environ["DB_PASSWORD"],
+        port=os.environ.get("DB_PORT", "5432"),
+        sslmode=os.environ.get("DB_SSLMODE", "prefer"),
+    ) as conn:
         people_rows = fetch_all(conn, '''
             SELECT uuid, orcid, firstname, lastname, email, jobtitle
             FROM prod.person

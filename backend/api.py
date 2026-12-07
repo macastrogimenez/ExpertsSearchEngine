@@ -1,3 +1,4 @@
+import asyncio
 import json
 import os
 from urllib.error import URLError
@@ -63,6 +64,7 @@ def root():
         "message": "Expert Search API is running",
         "search_endpoint": "/search?q=machine%20learning&limit=10",
         "semantic_search_endpoint": "/semanticSearch?q=machine%20learning&limit=10",
+        "chat_endpoint": "/chat",
         "max_limit": MAX_RESULTS,
     }
 
@@ -128,6 +130,27 @@ def semantic_search(
         ):
             raise HTTPException(status_code=504, detail="Semantic search timed out") from exc
         raise HTTPException(status_code=502, detail="Semantic search service failed") from exc
+
+
+# ---------- CHAT ----------
+
+@app.post("/chat")
+async def chat(request: ChatRequest):
+    try:
+        # Keep synchronous workers available for Qwen's requests to /search.
+        answer = await asyncio.to_thread(ask_qwen, request.query)
+    except SearchServiceError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
+    except requests.exceptions.Timeout as exc:
+        raise HTTPException(status_code=504, detail="Qwen request timed out") from exc
+    except requests.exceptions.RequestException as exc:
+        raise HTTPException(
+            status_code=502,
+            detail="Qwen request failed. Check the host Ollama service and QWEN_OLLAMA_URL.",
+        ) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+    return {"query": request.query, "answer": answer}
 
 
 # ---------- PAPER DATA ----------

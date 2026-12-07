@@ -19,7 +19,8 @@ Install and start Docker Desktop, and install the VS Code
 5. Open <http://localhost:5173>, or use the forwarded port in VS Code's **Ports** tab.
 
 The configuration in `.devcontainer/devcontainer.json` provides Node.js 24,
-installs the frontend dependencies, and forwards Vite's port. Its Dockerfile
+installs the frontend dependencies, joins `experts-search-dev`, and forwards
+Vite's port. A host initialization script creates this network if needed. Its Dockerfile
 uses the official `node:24-bookworm-slim` image from Docker Hub and adds Git,
 curl, certificates, and sudo for the non-root `node` user. Dependencies live in a Docker volume so Linux packages
 are kept separate from any macOS or Windows `node_modules` on the host.
@@ -47,12 +48,29 @@ using the repository root README when you need them. The root Compose
 `front-end` service is a separate way to run Vite; stop it before running the
 dev container's server if it already occupies host port 5173.
 
-The browser sends searches to `/api/search` on the Vite server. Vite forwards
-them to `/search` on `http://backend:8000` by default for the Compose frontend.
-The VS Code dev container sets `SEARCH_API_TARGET` to
-`http://host.docker.internal:8000` to reach the backend published on host port
-8000. To use the host backend from an existing dev container before rebuilding,
-start Vite with `SEARCH_API_TARGET=http://host.docker.internal:8000 npm run dev -- --host 0.0.0.0`.
+The devcontainer and root Compose services share `experts-search-dev`.
+`SEARCH_API_TARGET=http://backend:8000` configures Vite's server-side proxy.
+Browser requests must use relative `/api/...` URLs: `/api/search`,
+`/api/semanticSearch`, `/api/chat`, and the person-detail endpoints all forward
+to the Python API after removing `/api`. Browser JavaScript cannot resolve
+Docker service names such as `backend`.
+
+Run **Dev Containers: Rebuild Container** once to apply the shared network to
+an existing devcontainer. Start backend services from a host terminal using
+the [root development setup](../README.md#development-setup). The Compose
+frontend is now optional (`--profile frontend`); do not run it alongside the
+devcontainer's Vite server on port 5173.
+
+To keep an existing devcontainer on a separate network temporarily, run:
+
+```sh
+SEARCH_API_TARGET=http://host.docker.internal:8000 npm run dev
+```
+
+That fallback reaches the backend's published host port. For Vite running
+directly on the host, the default target is `http://localhost:8000`.
+Host Qwen is called by the backend, not by the frontend: its URL stays in
+`QWEN_OLLAMA_URL`, independently of the embedding processor's `OLLAMA_URL`.
 
 ## Vite template reference
 
