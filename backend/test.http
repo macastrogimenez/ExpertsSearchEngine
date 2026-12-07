@@ -1,11 +1,25 @@
 ###
 // 200: find experts and generate an answer using host Ollama
-POST http://127.0.0.1:8000/chat HTTP/1.1
+POST http://localhost:8000/chat HTTP/1.1
 Content-Type: application/json
 
 {
   "query": "machine learning"
 }
+
+###
+// testing chat
+POST http://127.0.0.1:8000/chat?request=machine%20learning&limit=40 HTTP/1.1
+
+
+###
+// testing semantic search
+GET http://127.0.0.1:8000/semanticSearch?q=machine%20learning&limit=40 HTTP/1.1
+
+###
+// testing semantic search
+GET http://127.0.0.1:8000/semanticSearch?q=I%20want%20to%20find%20an%20expert%20in%20artificial%20intelligence&limit=40 HTTP/1.1
+
 
 ###
 // 200: endpoint used by the Qwen search_experts tool

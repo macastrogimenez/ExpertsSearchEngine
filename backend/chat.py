@@ -1,4 +1,4 @@
-"""Host Qwen chat with a tool backed by GET /search on this backend.
+"""Host Qwen chat with a tool backed by this backend's expert search API.
 
 Qwen requests tool calls; this module executes the HTTP requests and returns
 their results to the model. Merely putting a URL in a prompt cannot fetch it.
@@ -38,7 +38,7 @@ SEARCH_TOOL = {
     "type": "function",
     "function": {
         "name": "search_experts",
-        "description": "Search for ITU experts via GET /search with limit=40.",
+        "description": f"Search for ITU experts via GET {EXPERT_SEARCH_URL} with limit=40.",
         "parameters": {
             "type": "object",
             "properties": {
@@ -60,7 +60,7 @@ class SearchServiceError(RuntimeError):
 
 
 def search_experts(q: str) -> list[dict]:
-    """Execute the model's allowed tool against the backend, not host Ollama."""
+    """Return expert objects from a semantic response or a BM25 result list."""
     if not isinstance(q, str) or not q.strip():
         raise ValueError("Qwen supplied an invalid search query")
     try:
@@ -72,12 +72,15 @@ def search_experts(q: str) -> list[dict]:
         raise SearchServiceError("Expert search request timed out", status_code=504) from exc
     except requests.exceptions.RequestException as exc:
         raise SearchServiceError(
-            "Expert search request failed. Check EXPERT_SEARCH_URL and the BM25 index."
+            "Expert search request failed. Check EXPERT_SEARCH_URL and the search service."
         ) from exc
     try:
         results = response.json()
     except ValueError as exc:
         raise SearchServiceError("Expert search returned invalid JSON") from exc
+    # Semantic search returns {"query": ..., "experts": [...]}; BM25 returns [...].
+    if isinstance(results, dict):
+        results = results.get("experts")
     if not isinstance(results, list) or not all(isinstance(item, dict) for item in results):
         raise SearchServiceError("Expert search returned invalid results")
     return results
