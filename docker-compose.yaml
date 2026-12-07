@@ -16,8 +16,6 @@ services:
       QWEN_MODEL: ${QWEN_MODEL:-qwen3.5:9b}
       SEMANTIC_SEARCH_URL: ${SEMANTIC_SEARCH_URL:-http://embedding-processor:8080}
       # Chat uses host Ollama; embedding-processor uses the Ollama container.
-      QWEN_OLLAMA_URL: ${QWEN_OLLAMA_URL:-http://host.docker.internal:8081/api/chat}
-      QWEN_MODEL: ${QWEN_MODEL:-qwen3.5:9b}
       DB_HOST: ${DB_HOST:-}
       DB_NAME: ${DB_NAME:-}
       DB_USERNAME: ${DB_USERNAME:-}
@@ -25,8 +23,6 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-}
       DB_SSLMODE: ${DB_SSLMODE:-prefer}
     extra_hosts:
-      - "host.docker.internal:host-gateway"
-    extra_hosts: 
       - "host.docker.internal:host-gateway"
     volumes:
       - backend-data:/app/whoosh
