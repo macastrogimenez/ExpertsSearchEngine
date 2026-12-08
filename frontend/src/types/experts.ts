@@ -30,13 +30,10 @@ export interface Paper {
 }
 
 export interface ExpertData {
-    expert: Expert,
+    expert: Expert | null,
     courses: Course[],
     projects: Project[],
     papers: Paper[]
 }
 
-export interface Response<T> {
-    person_uuid: string,
-    data: T
-}
+export type Response<T extends object> = { person_uuid: string } & T

@@ -1,10 +1,10 @@
-import { UNSAFE_createClientRoutesWithHMRRevalidationOptOut, useParams} from "react-router-dom"
+import { useParams} from "react-router-dom"
 //import { useState, useEffect } from "react";
 import photoUrlsByUuid from "../services/photos";
 import { getExpertData } from "../services/expertService";
-import { Expert, ExpertData } from "../types/experts";
+import type { ExpertData } from "../types/experts";
 import { useEffect, useState } from "react";
-import { sign } from "crypto";
+
 
 
 
@@ -32,7 +32,7 @@ function ExpertProfile({uuid}:{uuid: string}){
             async function loadExpert(){
                 try {
                     const result = await getExpertData(uuid, signal);
-                    if(signal.aborted){
+                    if(!signal.aborted){
                         setData(result);
                     }
                 } catch (error) {
@@ -54,9 +54,57 @@ function ExpertProfile({uuid}:{uuid: string}){
 
     if (loading) return <p>Loading expert ...</p>;
     if (error) return <p>Error: {error} </p>;
-    if (!data) return <p>No data available </p>;
+    if (!data?.expert) return <p>No data available </p>;
 
-    //TODO: Finish the page with the following code
+    const { expert, courses, projects, papers } = data;
+
+        return(
+        <>
+            <section className="">
+                {/* profile image */}
+                <div className="avatar">
+                    <div className="w-24 rounded">
+                        <img alt="Tailwind-CSS-Avatar-component" src={photo} />
+                    </div>
+                </div>
+                <h1>{expert.first_name} {expert.last_name}</h1>
+                <h2>{expert.job_title}</h2>
+                <p>Contact: {expert.email}</p>
+            </section>
+            <>
+            {/*not rendering because: installHook.js:1 Functions are not valid as a React child. This may happen if you return children instead of <children /> from render. Or maybe you meant to call this function rather than return it.
+                <Fragment>{children}</Fragment>
+                
+            In ResultsView the ul of li render because they are natural children of ul
+                */}
+            {() => {
+                    courses.map( (course) => {
+                        return (
+                            <div className="card bg-base-100 w-96 shadow-sm">
+                                <div className="card-body">
+                                    <h2 className="card-title">{course.title}</h2>
+                                    <h3>{course.semester}</h3>
+                                    <p>{course.abstract}</p>
+                                    <p></p>
+                                    <div className="card-actions justify-end">
+                                    </div>
+                                </div>
+                            </div>
+                        )
+                    })
+                }
+            }
+            </>
+            
+            
+
+            
+            
+            
+
+        </>
+
+    //TODO: Finish the page with the following code - from this conversation https://chatgpt.com/s/t_6b18577831c08191ad2e3455dcb99cf4
 //     const { expert, courses, projects, papers } = data;
 
 //   return (
@@ -103,18 +151,7 @@ function ExpertProfile({uuid}:{uuid: string}){
 
 
 
-    return(
-        <>
-            <h1>{}</h1>
-            {/* profile image */}
-            <div className="avatar">
-                <div className="w-24 rounded">
-                    <img alt="Tailwind-CSS-Avatar-component" src={photo} />
-                </div>
-            </div>
-            
 
-        </>
     )
 }
 
