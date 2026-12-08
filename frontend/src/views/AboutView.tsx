@@ -17,9 +17,15 @@ export default function AboutView() {
         </p>
         <h1 className="col-span-2 col-start-2 text-2xl font-semibold">GAIdance Agent</h1>
         <p className="col-span-4 col-start-2">
-          The user's query is read by the agent and semantic search is triggered by it. The results 
-          are aggregated by expert through the backend and a list of experts with relevant documents is returned to the agent.
-          Such list provides enough context to the agent so this can use it to answer the user's query.
+          The user's query is read by the agent and it may use semantic search. The results 
+          are aggregated by expert through the backend and a list of experts with relevant 
+          documents is returned to the agent. Such list provides enough context to the agent 
+          so this can use it to answer the user's query. 
+        </p>
+        <p className="col-span-4 col-start-2">
+          This search function is particularly helpful to refine results with the help of the
+          agent. Several consecutive questions may be posed to the agent so it helps determine 
+          who may be the best fit according to multiple different criteria.
         </p>
       </section>
     </main>

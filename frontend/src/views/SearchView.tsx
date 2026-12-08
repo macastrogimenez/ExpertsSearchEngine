@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { FormEvent } from 'react'
-import { useNavigate, useNavigation } from 'react-router-dom'
+import { useNavigate, useNavigation, Link } from 'react-router-dom'
+
 
 function SearchView (){
     const searchInput = useRef<HTMLInputElement>(null)
@@ -67,7 +68,9 @@ function SearchView (){
             {/*chat with DarIA Guidance Agent*/}
             <div className="mt-8 flex justify-center border-t border-base-300 pt-6">
                 <div className="aura">
-                    <button className="btn">Chat with DarIA Guidance Agent</button>
+                    <Link to="/chat">
+                        <button className="btn">Chat with GAIdance Agent</button>
+                    </Link>
                 </div>
             </div>
         </main>

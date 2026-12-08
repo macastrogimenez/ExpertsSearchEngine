@@ -6,7 +6,7 @@ import AboutView from './views/AboutView.tsx'
 import ChatView from './views/ChatView.tsx'
 import ExpertDetailView from './views/ExpertDetailView.tsx'
 import ResultsView from './views/ResultsView.tsx'
-import { loadSearchResults } from './search.ts'
+import { loadSearchResults } from './services/search.ts'
 import './main.css'
 import Navbar from './navbar/Navbar.tsx'
 

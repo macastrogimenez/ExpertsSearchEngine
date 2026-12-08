@@ -78,7 +78,7 @@ function ChatView() {
 
   return (
     <main className="grid min-h-0 flex-1 grid-cols-12 grid-rows-[10%_80%_10%]">
-      <div className="hero col-span-10 col-start-2 row-start-2 grid-rows-[minmax(0,1fr)] rounded-box bg-base-200">
+      <div className="hero col-span-10 col-start-2 row-start-2 grid-rows-[minmax(0,1fr)] rounded-4xl bg-base-200">
         <div className="hero-content h-full min-h-0 w-full max-w-none flex-col px-0 text-center">
           <h1 className="max-w-lg shrink-0 py-2 text-5xl font-bold">GAIdance Agent</h1>
           <div ref={transcriptRef} className="min-h-0 w-full flex-1 overflow-y-auto wrap-anywhere px-2.5">
@@ -93,18 +93,18 @@ function ChatView() {
             )}
             {error && <p className="text-error" role="alert">{error}</p>}
           </div>
-          <form className="grid w-full shrink-0 grid-cols-12" onSubmit={submitMessage}>
+          <form className="mx-auto flex w-full shrink-0 gap-1 px-2.5 sm:max-w-5/7 sm:gap-x-[5%] sm:px-0" onSubmit={submitMessage}>
             <input
               type="text"
               name="message"
               aria-label="Message"
               placeholder="Ask the GAIdance Agent to help you find an expert here"
-              className="input col-start-2 col-span-8 min-w-0 w-full"
+              className="input min-w-0 flex-1"
             />
             <button
               type="submit"
               disabled={isWaitingForReply}
-              className="btn btn-primary col-start-10 col-span-3 w-full mx-1 leading-tight sm:px-2"
+              className="btn btn-primary shrink-0 leading-tight sm:min-w-0 sm:basis-[15%] sm:px-0 sm:text-xs lg:text-sm"
             >
               Send message
             </button>

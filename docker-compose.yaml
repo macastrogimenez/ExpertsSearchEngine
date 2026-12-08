@@ -30,9 +30,6 @@ services:
       - "8000:8000"
     depends_on:
       - ollama
-    dns:
-      - 1.1.1.1
-      - 8.8.8.8
 
   embedding-processor:
     build:

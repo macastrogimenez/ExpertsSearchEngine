@@ -1,14 +1,7 @@
 import { FiUser } from 'react-icons/fi'
 import { Link, useLoaderData, useRevalidator } from 'react-router-dom'
-import personPhotoLinks from '../assets/person_photo_links_complete.csv?raw'
-import type { loadSearchResults } from '../search'
-
-const photoUrlsByUuid = new Map(
-  personPhotoLinks.trim().split(/\r?\n/).slice(1).map((row) => {
-    const [uuid, photoUrl] = row.split(',')
-    return [uuid.toLowerCase(), photoUrl] as const
-  }),
-)
+import type { loadSearchResults } from '../services/search'
+import photoUrlsByUuid from '../services/photos'
 
 export default function ResultsView() {
   const { query, experts, error } = useLoaderData<typeof loadSearchResults>()
@@ -44,7 +37,7 @@ export default function ResultsView() {
       {Boolean(experts?.length) && (
         <ul className="flex flex-col gap-3">
           {experts?.map((expert) => {
-            const photoUrl = photoUrlsByUuid.get(expert.uuid.toLowerCase())
+            const photoUrl = photoUrlsByUuid().get(expert.uuid.toLowerCase())
 
             return (
               <li key={expert.uuid} className="flex items-start gap-4 rounded-box border border-base-300 p-4">
