@@ -86,13 +86,19 @@ function SearchView (){
                 </div>
             </form>
             {/*chat with DarIA Guidance Agent*/}
-            <div className="mt-8 flex justify-center border-t border-base-300 pt-6">
-                <div className="aura">
-                    <Link to="/chat">
-                        <button className="btn">Chat with GAIdance Agent</button>
-                    </Link>
-                </div>
-            </div>
+                    <section className='flex justify-center m-16'>
+                        <Link to="/chat">
+                            <div className="aura aura-silver">
+                                <div className="card bg-base-100">
+                                    <div className="card-body">
+                                        <p className='font-extralight'>Chat with GAIdance Agent</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </Link>
+                    </section>
+                {/* </div>
+            </div> */}
         </main>
     )
 }

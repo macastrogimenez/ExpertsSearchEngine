@@ -76,7 +76,11 @@ function ChatView() {
     <main className="grid min-h-0 flex-1 grid-cols-12 grid-rows-[10%_80%_10%]">
       <div className="hero col-span-10 col-start-2 row-start-2 grid-rows-[minmax(0,1fr)] rounded-4xl bg-base-200">
         <div className="hero-content h-full min-h-0 w-full max-w-none flex-col px-0 text-center">
-          <h1 className="max-w-lg shrink-0 py-2 text-5xl font-bold">GAIdance Agent</h1>
+          <div className="aura aura-dual">
+            <div className="card bg-base-100">
+              <h1 className="card-body max-w-lg shrink-0 py-2 text-5xl font-extralight">GAIdance Agent</h1>
+            </div>
+          </div>
           <div ref={transcriptRef} className="min-h-0 w-full flex-1 overflow-y-auto wrap-anywhere px-2.5">
             {messages.map((message, index) => (
               <Message key={index} aImessage={message.ai} message={message.message} />
