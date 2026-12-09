@@ -3,9 +3,33 @@ import { Link, useLoaderData, useRevalidator } from 'react-router-dom'
 import type { loadSearchResults } from '../services/search'
 import photoUrlsByUuid from '../services/photos'
 
+type ExpertCard = {
+  uuid: string
+  name: string
+  jobTitle?: string | null
+  email?: string | null
+  documentCount: number
+  semantic?: { rank: number; score: number }
+}
+
 export default function ResultsView() {
-  const { query, experts, error } = useLoaderData<typeof loadSearchResults>()
+  const { query, experts, error, isSemantic } = useLoaderData<typeof loadSearchResults>()
   const { state, revalidate } = useRevalidator()
+  const photos = photoUrlsByUuid()
+  const cards: ExpertCard[] | undefined = isSemantic
+    ? experts?.map((expert) => ({
+        uuid: expert.expert_id,
+        name: expert.name || 'Unnamed expert',
+        documentCount: expert.evidence.length,
+        semantic: { rank: expert.rank, score: expert.aggregate_score },
+      }))
+    : experts?.map((expert) => ({
+        uuid: expert.uuid,
+        name: expert.name || [expert.first_name, expert.last_name].filter(Boolean).join(' ') || 'Unnamed expert',
+        jobTitle: expert.job_title,
+        email: expert.email,
+        documentCount: expert.matched_document_count,
+      }))
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-12 sm:px-6">
@@ -32,15 +56,15 @@ export default function ResultsView() {
         </div>
       )}
 
-      {query && experts?.length === 0 && <p>No matching experts found.</p>}
+      {query && cards?.length === 0 && <p>No matching experts found.</p>}
 
-      {Boolean(experts?.length) && (
+      {cards && cards.length > 0 && (
         <ul className="flex flex-col gap-3">
-          {experts?.map((expert) => {
-            const photoUrl = photoUrlsByUuid().get(expert.uuid.toLowerCase())
+          {cards.map(({ uuid, name, jobTitle, email, documentCount, semantic }) => {
+            const photoUrl = photos.get(uuid.toLowerCase())
 
             return (
-              <li key={expert.uuid} className="flex items-start gap-4 rounded-box border border-base-300 p-4">
+              <li key={uuid} className="flex items-start gap-4 rounded-box border border-base-300 p-4">
                 <div className="avatar shrink-0">
                   <div className="w-24 rounded">
                     {photoUrl ? (
@@ -54,18 +78,23 @@ export default function ResultsView() {
                 </div>
                 <div className="flex min-w-0 flex-col gap-1">
                   <h2 className="break-words text-lg font-semibold">
-                    {expert.name || [expert.first_name, expert.last_name].filter(Boolean).join(' ') || 'Unnamed expert'}
+                    {name}
                   </h2>
-                  {expert.job_title && <p>{expert.job_title}</p>}
-                  {expert.email && (
-                    <a href={`mailto:${expert.email}`} className="link link-primary self-start break-all">
-                      {expert.email}
+                  {jobTitle && <p>{jobTitle}</p>}
+                  {email && (
+                    <a href={`mailto:${email}`} className="link link-primary self-start break-all">
+                      {email}
                     </a>
                   )}
+                  {semantic && (
+                    <p className="text-sm text-base-content/70">
+                      Rank {semantic.rank} · Score {semantic.score}
+                    </p>
+                  )}
                   <p className="text-sm text-base-content/70">
-                    {expert.matched_document_count} matching {expert.matched_document_count === 1 ? 'document' : 'documents'}
+                    {documentCount} matching {documentCount === 1 ? 'document' : 'documents'}
                   </p>
-                  <Link to={`/experts/${expert.uuid}`}>
+                  <Link to={`/experts/${uuid}`}>
                     View details
                   </Link>
                 </div>

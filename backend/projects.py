@@ -20,7 +20,8 @@ def get_projects_by_person(person_uuid: str) -> list[dict[str, Any]]:
                     p.title,
                     p.period_start_date,
                     p.period_end_date,
-                    p.description
+                    p.description,
+                    p.uuid
                 FROM prod.project p
                 JOIN prod.project_participants pp
                     ON pp.project_uuid = p.uuid
@@ -37,6 +38,7 @@ def get_projects_by_person(person_uuid: str) -> list[dict[str, Any]]:
             "period_start_date": row[1] or "",
             "period_end_date": row[2] or "",
             "description": row[3] or "",
+            "uuid": row[4] or "",
         }
         for row in rows
     ]

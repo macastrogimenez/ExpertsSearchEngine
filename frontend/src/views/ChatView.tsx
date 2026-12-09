@@ -4,19 +4,15 @@ import Message from "../otherComponents/Message";
 import type { MessageBody } from '../types/MessageBody'
 
 async function requestChatReply(query: string, history: MessageBody[]) {
-  let contextualQuery = query;
-  if (history.length > 0) {
-    const previousTurns = history.map(({ ai, message }) => ({
-      role: ai ? "assistant" : "user",
-      content: message,
-    }));
-    contextualQuery = [
-      'You are the assistant in this conversation. Messages labeled "assistant" are your own earlier replies to this user.',
-      "Continue the same conversation and use your earlier replies as context when answering the latest user message.",
-      `Conversation history: ${JSON.stringify(previousTurns)}`,
-      `Latest user message:\n${query}`,
-    ].join("\n\n");
-  }
+  const previousTurns = history.map(({ ai, message }) => ({
+    role: ai ? "assistant" : "user",
+    content: message,
+  }));
+  const contextualQuery = [
+    'Use the conversation history as context. Messages labeled "assistant" are your earlier replies.',
+    `Conversation history: ${JSON.stringify(previousTurns)}`,
+    `Latest user message:\n${query}`,
+  ].join("\n\n");
 
   const response = await fetch("/api/chat", {
     method: "POST",

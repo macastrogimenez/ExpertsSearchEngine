@@ -1,3 +1,4 @@
+import Markdown from "react-markdown";
 
 interface MessageProps {
     aImessage: boolean,
@@ -10,7 +11,9 @@ function Message ({aImessage, message}:MessageProps){
 
     return (
         <div className={`chat ${positionClass}`}>
-            <div className={`chat-bubble ${colourClass}`}>{message}</div>
+            <div className={`chat-bubble ${colourClass} ${aImessage ? "text-left" : ""}`}>
+                {aImessage ? <Markdown skipHtml>{message}</Markdown> : message}
+            </div>
         </div>
     )
 }

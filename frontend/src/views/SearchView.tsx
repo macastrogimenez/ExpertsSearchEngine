@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useNavigate, useNavigation, Link } from 'react-router-dom'
 
@@ -8,30 +8,33 @@ function SearchView (){
     const navigate = useNavigate()
     const navigation = useNavigation()
     const isSearching = navigation.location?.pathname === '/results'
-
+    const [isSemantic, setSemantic] = useState(false);
+    
     function submitSearch(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()
         const query = searchInput.current?.value.trim()
+        const semantic = isSemantic.toString()
+        
         if (!query) {
             searchInput.current?.focus()
             return
         }
-
-        void navigate({ pathname: '/results', search: new URLSearchParams({ q: query }).toString() })
+        
+        void navigate({ pathname: '/results', search: new URLSearchParams({ q: query, s: semantic }).toString() })
     }
-
+    
     useEffect(() => {
         function focusSearch(event: KeyboardEvent) {
             if (!event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.key.toLowerCase() !== 'k') return
-
+            
             event.preventDefault()
             searchInput.current?.focus()
         }
-
+        
         window.addEventListener('keydown', focusSearch)
         return () => window.removeEventListener('keydown', focusSearch)
     }, [])
-
+    
     return(
         <main className="mx-auto flex w-full max-w-2xl flex-col px-4 py-12 sm:px-6 sm:py-20">
             <form role="search" onSubmit={submitSearch}>
@@ -57,7 +60,7 @@ function SearchView (){
                 <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
                         <span>keyword search</span>
-                        <input type="checkbox" defaultChecked className="toggle" aria-label="Semantic search" />
+                        <input type="checkbox" checked={isSemantic} className="toggle" aria-label="Semantic search" onInput={() => setSemantic(!isSemantic)}/>
                         <span>semantic search</span>
                     </div>
                     <button type="submit" className="btn btn-outline btn-primary sm:shrink-0" disabled={isSearching}>

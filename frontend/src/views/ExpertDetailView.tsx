@@ -1,10 +1,43 @@
-import { useParams} from "react-router-dom"
+import { useParams, Link} from "react-router-dom"
 //import { useState, useEffect } from "react";
 import photoUrlsByUuid from "../services/photos";
 import { getExpertData } from "../services/expertService";
 import type { ExpertData } from "../types/experts";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import ExpertCardSection from "../otherComponents/ExpertCardSection";
 
+const cardsPerPage = 10;
+const previewLength = 340;
+const cardClassName = "card bg-base-100 min-w-0 flex-[1_1_20rem] shadow-sm";
+
+function CardDescription({ text }: { text: string | null | undefined }) {
+    const [expanded, setExpanded] = useState(false);
+    const textId = useId();
+    const description = (text ?? "").replace(/<\/?[^>]+(>|$)/g, "");
+    const characters = Array.from(description);
+    const canExpand = characters.length > previewLength;
+    const visibleText = canExpand && !expanded
+        ? characters.slice(0, previewLength).join("")
+        : description;
+
+    return (
+        <>
+            <p id={textId}>{visibleText}</p>
+            {canExpand && (
+                <button
+                    type="button"
+                    className="btn btn-ghost btn-sm order-last self-end"
+                    aria-label={expanded ? "Show less" : "Show full description"}
+                    aria-expanded={expanded}
+                    aria-controls={textId}
+                    onClick={() => setExpanded(!expanded)}
+                >
+                    {expanded ? "Show less" : "…"}
+                </button>
+            )}
+        </>
+    );
+}
 
 
 
@@ -60,96 +93,68 @@ function ExpertProfile({uuid}:{uuid: string}){
 
         return(
         <>
-            <section className="">
-                {/* profile image */}
-                <div className="avatar">
-                    <div className="w-24 rounded">
-                        <img alt="Tailwind-CSS-Avatar-component" src={photo} />
+            <header className="mx-auto flex w-full max-w-7xl flex-col items-start gap-5 px-4 py-6 sm:flex-row sm:gap-8 lg:py-8">
+                {photo && (
+                    <div className="avatar shrink-0">
+                        <div className="w-40 rounded sm:w-48">
+                            <img alt={`${expert.first_name} ${expert.last_name}`} src={photo} />
+                        </div>
                     </div>
+                )}
+                <div className="min-w-0 space-y-3 text-left">
+                    <h1 className="text-4xl font-bold sm:text-5xl">{expert.first_name} {expert.last_name}</h1>
+                    <p className="text-xl font-medium sm:text-2xl">{expert.job_title}</p>
+                    <p className="wrap-anywhere">Contact: {expert.email}</p>
                 </div>
-                <h1>{expert.first_name} {expert.last_name}</h1>
-                <h2>{expert.job_title}</h2>
-                <p>Contact: {expert.email}</p>
-            </section>
-            <>
-            {/*not rendering because: installHook.js:1 Functions are not valid as a React child. This may happen if you return children instead of <children /> from render. Or maybe you meant to call this function rather than return it.
-                <Fragment>{children}</Fragment>
-                
-            In ResultsView the ul of li render because they are natural children of ul
-                */}
-            {() => {
-                    courses.map( (course) => {
-                        return (
-                            <div className="card bg-base-100 w-96 shadow-sm">
-                                <div className="card-body">
-                                    <h2 className="card-title">{course.title}</h2>
-                                    <h3>{course.semester}</h3>
-                                    <p>{course.abstract}</p>
-                                    <p></p>
-                                    <div className="card-actions justify-end">
-                                    </div>
-                                </div>
-                            </div>
-                        )
-                    })
-                }
-            }
-            </>
-            
-            
-
-            
-            
-            
+            </header>
+            {courses.length == 0 ? <></> : (<ExpertCardSection
+                cardsPerPage={cardsPerPage}
+                title="Courses"
+                items={[...courses].sort((a, b) => parseInt(b.semester.slice(-4)) - parseInt(a.semester.slice(-4)))}
+                renderCard={(course) => (
+                    <div className={cardClassName} key={`course${course.id}`}>
+                        <div className="card-body">
+                            <h2 className="card-title">{course.title}</h2>
+                            <h3>{course.semester}</h3>
+                            <CardDescription text={course.abstract} />
+                        </div>
+                    </div>
+                )}
+            />)}
+            {projects.length == 0 ? <></> : (<ExpertCardSection
+                cardsPerPage={cardsPerPage}
+                title="Projects"
+                items={[...projects].sort((a, b) => parseInt(a.period_start_date.slice(6)) - parseInt(b.period_start_date.slice(6)))}
+                renderCard={(project) => (
+                    <div className={cardClassName} key={`project${project.uuid}`}>
+                        <div className="card-body">
+                            <h2 className="card-title">{project.title}</h2>
+                            <h3>{`Period: ${project.period_start_date} - ${project.period_end_date}`}</h3>
+                            <CardDescription text={project.description} />
+                        </div>
+                    </div>
+                )}
+            />)}
+            {papers.length == 0 ? <></> : (<ExpertCardSection
+                cardsPerPage={cardsPerPage}
+                title="Papers"
+                items={[...papers].sort((a, b) => parseInt(b.year) - parseInt(a.year))}
+                renderCard={(paper) => (
+                    <div className={cardClassName} key={`paper${paper.uuid}`}>
+                        <div className="card-body">
+                            <h2 className="card-title">{paper.title}</h2>
+                            <h3>{`${paper.subtitle}`}</h3>
+                            <h4>{`Year: ${paper.year}`}</h4>
+                            <CardDescription text={paper.abstract} />
+                            <Link to={paper.file_url} target="_blank">
+                                <button className="btn btn-outline btn-primary sm:shrink-0" type="submit">see paper</button>
+                            </Link>
+                        </div>
+                    </div>
+                )}
+            />)}
 
         </>
-
-    //TODO: Finish the page with the following code - from this conversation https://chatgpt.com/s/t_6b18577831c08191ad2e3455dcb99cf4
-//     const { expert, courses, projects, papers } = data;
-
-//   return (
-//     <main>
-//       <section>
-//         <h1>{expert.name}</h1>
-//         <p>{expert.email}</p>
-//         <p>{expert.biography}</p>
-//       </section>
-
-//       <section>
-//         <h2>Courses</h2>
-
-//         {courses.map((course) => (
-//           <article key={course.id}>
-//             <h3>{course.title}</h3>
-//             <p>{course.description}</p>
-//           </article>
-//         ))}
-//       </section>
-
-//       <section>
-//         <h2>Projects</h2>
-
-//         {projects.map((project) => (
-//           <article key={project.id}>
-//             <h3>{project.title}</h3>
-//             <p>{project.description}</p>
-//           </article>
-//         ))}
-//       </section>
-
-//       <section>
-//         <h2>Papers</h2>
-
-//         {papers.map((paper) => (
-//           <article key={paper.id}>
-//             <h3>{paper.title}</h3>
-//             <p>{paper.publicationDate}</p>
-//           </article>
-//         ))}
-//       </section>
-//     </main>
-
-
 
 
     )

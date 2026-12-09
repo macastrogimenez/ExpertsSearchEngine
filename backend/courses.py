@@ -21,7 +21,8 @@ def get_courses_by_person(person_uuid: str) -> list[dict[str, Any]]:
                     c.language,
                     c.abstract,
                     c.description,
-                    c.programme
+                    c.programme,
+                    c.id
                 FROM prod.course c
                 JOIN prod.course_contributor cc
                     ON cc.course_id = c.id
@@ -40,6 +41,7 @@ def get_courses_by_person(person_uuid: str) -> list[dict[str, Any]]:
             "abstract": row[3] or "",
             "description": row[4] or "",
             "programme": row[5] or "",
+            "id": row[6] or ""
         }
         for row in rows
     ]

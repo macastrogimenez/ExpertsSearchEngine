@@ -2,7 +2,8 @@ export interface Expert {
     first_name: string,
     last_name: string,
     email: string,
-    job_title: string
+    job_title: string,
+    uuid:string
 }
 
 export interface Course {
@@ -11,14 +12,17 @@ export interface Course {
     language: string,
     abstract: string,
     description: string,
-    programme: string
+    programme: string,
+    id: string
+
 }
 
 export interface Project {
     title: string,
     period_start_date: string,
     period_end_date: string,
-    description: string
+    description: string,
+    uuid: string
 }
 
 export interface Paper {
@@ -26,7 +30,8 @@ export interface Paper {
     subtitle: string,
     year: string,
     abstract: string,
-    file_url: string
+    file_url: string,
+    uuid: string
 }
 
 export interface ExpertData {
@@ -37,3 +42,25 @@ export interface ExpertData {
 }
 
 export type Response<T extends object> = { person_uuid: string } & T
+
+export interface Doc {
+    document_id: string ,
+    type: string,
+    title: string,
+    snippet: string
+}
+
+export interface SemanticExpert {
+    expert_id: string,
+    name: string,
+    rank: number,
+    aggregate_score: number, 
+    evidence: Doc[]
+}
+
+export interface SSResponse {
+    query: string,
+    experts: SemanticExpert[]
+}
+
+

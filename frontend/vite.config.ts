@@ -7,11 +7,14 @@ import { defineConfig } from 'vite'
 // @ts-ignore -- The Tailwind Vite plugin is installed in Docker's node_modules volume.
 import tailwindcss from '@tailwindcss/vite';
 
+import { nodePolyfills } from 'vite-plugin-node-polyfills';
+
+
 
 // https://vite.dev/config/
 export default defineConfig(
   {
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), nodePolyfills()],
     server: {
       host: '0.0.0.0',
       strictPort: true,
