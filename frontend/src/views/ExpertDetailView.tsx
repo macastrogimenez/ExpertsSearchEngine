@@ -85,7 +85,14 @@ function ExpertProfile({uuid}:{uuid: string}){
         }, [uuid]
     )
 
-    if (loading) return <p>Loading expert ...</p>;
+    if (loading) {
+        return (
+            <div className="grid flex-1 place-items-center" role="status">
+                <span className="loading loading-spinner loading-xl" aria-hidden="true" />
+                <span className="sr-only">Loading expert…</span>
+            </div>
+        );
+    }
     if (error) return <p>Error: {error} </p>;
     if (!data?.expert) return <p>No data available </p>;
 

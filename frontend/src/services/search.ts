@@ -21,7 +21,11 @@ export async function loadSearchResults({ request, params }: LoaderFunctionArgs)
   const { searchParams } = new URL(request.url)
   const query = (searchParams.get('q') ?? params.query ?? '').trim()
   const isSemantic = (searchParams.get('s') ?? params.semantic ?? '').trim() === 'true'
-  if (!query) return { query, experts: [], isSemantic }
+  if (!query) {
+    return isSemantic
+      ? { query, experts: [], isSemantic: true }
+      : { query, experts: [], isSemantic: false }
+  }
 
   const search = new URLSearchParams({ q: query })
   try {
@@ -37,12 +41,12 @@ export async function loadSearchResults({ request, params }: LoaderFunctionArgs)
       )) {
         return { query, isSemantic, error: 'The search service returned an unexpected response.' }
       }
-      return { query, experts, isSemantic }
+      return { query, experts, isSemantic: true }
     }
 
     const experts: Expert[] = await response.json()
     if (!Array.isArray(experts)) return { query, isSemantic, error: 'The search service returned an unexpected response.' }
-    return { query, experts, isSemantic }
+    return { query, experts, isSemantic: false }
   } catch {
     return { query, isSemantic, error: 'Could not load search results.' }
   }
