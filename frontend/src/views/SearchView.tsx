@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
+import { FiInfo } from 'react-icons/fi'
 import { useNavigate, useNavigation, Link } from 'react-router-dom'
 
 
@@ -59,7 +60,23 @@ function SearchView (){
                 </label>
                 <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
-                        <span>keyword search</span>
+                        <div className="group relative">
+                            <button
+                                type="button"
+                                className="btn btn-ghost btn-circle btn-sm"
+                                aria-label="Search mode information"
+                                aria-describedby="search-mode-tooltip"
+                            >
+                                <FiInfo className="size-4" aria-hidden="true" />
+                            </button>
+                            <span
+                                id="search-mode-tooltip"
+                                role="tooltip"
+                                className="invisible absolute left-0 top-full z-10 w-max max-w-56 rounded bg-neutral px-3 py-2 text-sm text-neutral-content shadow-md group-hover:visible group-focus-within:visible"
+                            >
+                                Keyword search is the default when semantic search is off.
+                            </span>
+                        </div>
                         <input type="checkbox" checked={isSemantic} className="toggle" aria-label="Semantic search" onInput={() => setSemantic(!isSemantic)}/>
                         <span>semantic search</span>
                     </div>

@@ -124,7 +124,7 @@ function ExpertProfile({uuid}:{uuid: string}){
             {projects.length == 0 ? <></> : (<ExpertCardSection
                 cardsPerPage={cardsPerPage}
                 title="Projects"
-                items={[...projects].sort((a, b) => parseInt(a.period_start_date.slice(6)) - parseInt(b.period_start_date.slice(6)))}
+                items={[...projects].sort((a, b) => parseInt(b.period_start_date.slice(0,4)) - parseInt(a.period_start_date.slice(0,4)))}
                 renderCard={(project) => (
                     <div className={cardClassName} key={`project${project.uuid}`}>
                         <div className="card-body">

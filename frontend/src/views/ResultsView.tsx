@@ -88,7 +88,7 @@ export default function ResultsView() {
                   )}
                   {semantic && (
                     <p className="text-sm text-base-content/70">
-                      Rank {semantic.rank} · Score {semantic.score}
+                      Rank {semantic.rank} · Score {semantic.score.toFixed(2)}
                     </p>
                   )}
                   <p className="text-sm text-base-content/70">
