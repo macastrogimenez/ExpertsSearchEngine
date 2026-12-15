@@ -15,7 +15,7 @@ export default function AboutView() {
           the document vectors closest to the query vector. This can surface
           results that use different words, such as “car repair” for “fix my automobile.”
         </p>
-        <h1 className="col-span-2 col-start-2 text-2xl font-semibold">GAIdance Agent</h1>
+        <h1 className="col-span-2 col-start-2 text-2xl font-semibold">AI guidance agent</h1>
         <p className="col-span-4 col-start-2">
           The user's query is read by the agent and it may use semantic search. The results 
           are aggregated by expert through the backend and a list of experts with relevant 

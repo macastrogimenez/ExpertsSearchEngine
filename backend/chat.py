@@ -16,7 +16,7 @@ QWEN_OLLAMA_URL = os.getenv(
 )
 QWEN_MODEL = os.getenv("QWEN_MODEL", "qwen3.5:9b")
 EXPERT_SEARCH_URL = os.getenv("EXPERT_SEARCH_URL", "http://localhost:8000/semanticSearch")
-SEARCH_LIMIT = 40
+SEARCH_LIMIT = 15
 MAX_SEARCH_CALLS = 4
 
 SYSTEM_PROMPT = (
@@ -108,7 +108,7 @@ def ask_qwen(question: str, context: str = "") -> str:
         }
         if search_calls < MAX_SEARCH_CALLS:
             payload["tools"] = [SEARCH_TOOL]
-        response = requests.post(QWEN_OLLAMA_URL, json=payload, timeout=120)
+        response = requests.post(QWEN_OLLAMA_URL, json=payload, timeout=300)
         response.raise_for_status()
         try:
             message = response.json()["message"]

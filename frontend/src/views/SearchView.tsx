@@ -91,7 +91,7 @@ function SearchView (){
                             <div className="aura aura-silver">
                                 <div className="card bg-base-100">
                                     <div className="card-body">
-                                        <p className='font-extralight'>Chat with GAIdance Agent</p>
+                                        <p className='font-extralight'>Chat with the AI guidance agent</p>
                                     </div>
                                 </div>
                             </div>
