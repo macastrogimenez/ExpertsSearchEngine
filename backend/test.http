@@ -1,6 +1,6 @@
 ###
-// Host Qwen chat; uses the same API as BM25 and semantic search
-POST http://127.0.0.1:8000/chat HTTP/1.1
+// 200: find experts and generate an answer using host Ollama
+POST http://localhost:8000/chat HTTP/1.1
 Content-Type: application/json
 
 {
@@ -8,8 +8,26 @@ Content-Type: application/json
 }
 
 ###
+// testing chat
+POST http://127.0.0.1:8000/chat?request=machine%20learning&limit=40 HTTP/1.1
+
+
+###
+// testing semantic search
+GET http://127.0.0.1:8000/semanticSearch?q=machine%20learning&limit=40 HTTP/1.1
+
+###
+// testing semantic search
+GET http://127.0.0.1:8000/semanticSearch?q=I%20want%20to%20find%20an%20expert%20in%20artificial%20intelligence&limit=40 HTTP/1.1
+
+
+###
+// 200: endpoint used by the Qwen search_experts tool
+GET http://127.0.0.1:8000/search?q=machine%20learning&limit=40 HTTP/1.1
+
+###
 // 200: test endpoint /search for term "marco carbone"
-GET http://127.0.0.1:8000/search?q=marco%20carbone&limit=15 HTTP/1.1
+GET http://127.0.0.1:8000/search?q=toine%20bogers&limit=15 HTTP/1.1
 
 ###
 // 200: test endpoint /search for term "machine learning"

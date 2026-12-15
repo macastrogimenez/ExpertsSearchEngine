@@ -63,7 +63,8 @@ public class Main
                                             c.title,
                                             c.abstract,
                                             c.description,
-                                            p.uuid
+                                            p.uuid,
+                                            c.semester
                                         FROM prod.course_contributor AS CC
                                         LEFT JOIN prod.person AS p
                                             ON p.uuid = cc.person_uuid
@@ -90,6 +91,10 @@ public class Main
                                     String courseAbstract = resultCourses.getString(3);
                                     String courseDescription = resultCourses.getString(4);
                                     String courseProfessor = resultCourses.getString(5);
+                                    String courseSemester = resultCourses.getString(6);
+
+                                    // concatenating semester and abstract so that the LLM has more context when it sees exactly the same item several times
+                                    String courseDateAbstract = "semester " + courseSemester + ", Abstract: " + courseAbstract;
 
                                     List<String> contrList = new ArrayList<>();
                                     contrList.add(courseProfessor);
@@ -108,7 +113,7 @@ public class Main
                                     //SearchCourse c = new SearchCourse(courseId, courseTitle, courseAbstract, courseDescription, courseProgramme, courseProfessor);
                                     //searchCourses.put(rowCount, c);
         
-                                    VectorDocument d = new VectorDocument("course", courseId, courseTitle, courseAbstract, contrList);
+                                    VectorDocument d = new VectorDocument("course", courseId, courseTitle, courseDateAbstract, contrList);
                                     searchCourses[rowCount] = d;
         
                                     if (hundredCourseEmbeddingText.size() == 100) {
@@ -133,7 +138,8 @@ public class Main
                                                 p.abstract,
                                                 ARRAY_AGG(pc.person_uuid) FILTER (
                                                     WHERE pc.person_uuid IS NOT NULL
-                                                ) AS contributors
+                                                ) AS contributors,
+                                                p.year
                                             FROM prod.paper p
                                             LEFT JOIN prod.paper_contributors pc
                                                 ON pc.paper_uuid = p.uuid
@@ -161,6 +167,10 @@ public class Main
                                     String subtitle = resultPapers.getString(3);
                                     String paperAbstract = resultPapers.getString(4);
                                     Array sqlContributors = resultPapers.getArray(5);
+                                    String year = resultPapers.getString(6);
+
+                                    // concatenating semester and abstract so that the LLM has more context when it sees exactly the same item several times
+                                    String paperDateAbstract = "year " + year + ", Abstract: " + paperAbstract;
         
                                     List<String> contrList = new ArrayList<>();
                                     if (sqlContributors != null){
@@ -184,7 +194,7 @@ public class Main
                                     String vectorTitle = title + " " + subtitle;
         
                                     hundredPapersdocStrings.add(s.toString());
-                                    VectorDocument sp = new VectorDocument("paper", uuid, vectorTitle, paperAbstract,  contrList);
+                                    VectorDocument sp = new VectorDocument("paper", uuid, vectorTitle, paperDateAbstract,  contrList);
                                     searchPapers[rowCount] = sp;
         
                                     if (hundredPapersdocStrings.size() == 100){
@@ -207,7 +217,9 @@ public class Main
                                             pj.description,
                                             ARRAY_AGG(pp.person_uuid) FILTER (
                                                 WHERE pp.person_uuid iS NOT NULL
-                                                ) AS participants
+                                                ) AS participants,
+                                            pj.period_start_date,
+                                            pj.period_end_date
                                         FROM prod.project pj
                                         LEFT JOIN prod.project_participants pp
                                             ON pp.project_uuid = pj.uuid 
@@ -233,6 +245,11 @@ public class Main
                                     String description = resultProjects.getString(3);
                                     Array sqlParticipants = resultProjects.getArray(4);
                                     List<String> participants = new ArrayList<>();
+                                    String periodStart = resultProjects.getString(5);
+                                    String periodEnd = resultProjects.getString(6);
+
+                                    // concatenating period and abstract so that the LLM has more context when it sees exactly the same item several times
+                                    String projectDateAbstract = "period: " + periodStart + " - "+ periodEnd +", Abstract: " + description;
         
                                     if (sqlParticipants != null){
                                         try {
@@ -255,7 +272,7 @@ public class Main
         
                                     hundredProjectsdocStrings.add(s.toString());
                                     //SearchProject p = new SearchProject(uuid, title, description, participants);
-                                    VectorDocument p = new VectorDocument("project", uuid, title, description, participants);
+                                    VectorDocument p = new VectorDocument("project", uuid, title, projectDateAbstract, participants);
                                     searchProjects[rowCount] = p;
         
                                     if(hundredProjectsdocStrings.size()==100){

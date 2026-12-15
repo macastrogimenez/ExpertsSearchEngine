@@ -21,7 +21,8 @@ def get_papers_by_person(person_uuid: str) -> list[dict[str, Any]]:
                     p.subtitle,
                     p.year,
                     p.abstract,
-                    p.file_url
+                    p.file_url,
+                    p.uuid
                 FROM prod.paper p
                 JOIN prod.paper_contributors pc
                     ON pc.paper_uuid = p.uuid
@@ -39,6 +40,7 @@ def get_papers_by_person(person_uuid: str) -> list[dict[str, Any]]:
             "year": row[2] if row[2] is not None else "",
             "abstract": row[3] or "",
             "file_url": row[4] or "",
+            "uuid": row[5] or "",
         }
         for row in rows
     ]

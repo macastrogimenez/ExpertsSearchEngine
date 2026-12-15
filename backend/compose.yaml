@@ -1,3 +1,8 @@
 services:
   backend:
-    build: ./backend
+    build: .
+    environment:
+      QWEN_OLLAMA_URL: ${QWEN_OLLAMA_URL:-http://host.docker.internal:8081/api/chat}
+      QWEN_MODEL: ${QWEN_MODEL:-qwen3.5:9b}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

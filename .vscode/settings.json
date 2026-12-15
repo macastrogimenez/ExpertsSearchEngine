@@ -30,5 +30,6 @@
     },
     "peacock.color": "#832561",
     "java.configuration.updateBuildConfiguration": "interactive",
-    "java.compile.nullAnalysis.mode": "automatic"
+    "java.compile.nullAnalysis.mode": "automatic",
+    "FSharp.suggestGitignore": false
 }

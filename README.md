@@ -338,3 +338,44 @@ curl http://localhost:11435/api/embed \
     "input": "search_query: machine learning"
   }'
 ```
+
+## Local LLM - Necessary for chat and RAG pipeline
+
+### install Ollama and pull qwen
+In your Mac terminal:
+
+```bash
+ollama pull qwen3.5:9b
+```
+
+Ollama normally starts its HTTP server automatically when its desktop application is running. If you are running Ollama manually instead, start it with:
+
+```bash
+OLLAMA_HOST=127.0.0.1:8081 ollama serve
+```
+
+To test it interactively:
+
+```bash
+ollama run qwen3.5:9b
+```
+
+Run the following example query:
+
+```bash
+curl -X POST http://localhost:8081/api/chat \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "qwen3.5:9b",
+    "messages": [
+      {
+        "role": "user",
+        "content": "What is Retrieval-Augmented Generation?"
+      }
+    ],
+    "stream": false
+  }'
+```
+
+By default, the endpoint is:
+http://localhost:8081/api/chat

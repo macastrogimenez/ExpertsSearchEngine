@@ -34,7 +34,7 @@ def get_person_data(person_uuid: str) -> list[dict[str, Any]]:
             "first_name": row[0] or "",
             "last_name": row[1] or "",
             "email": row[2] or "",
-            "job_title": row[3] or "",
+            "job_title": row[3] or ""
         }
         for row in rows
     ]
