@@ -2,9 +2,9 @@ export default function AboutView() {
   return (
     <main>
       <section className="grid grid-cols-6 gap-4 py-12">
-        <h1 className="col-span-2 col-start-2 text-2xl font-semibold">Keyword search </h1>
+        <h1 className="col-span-2 col-start-2 text-2xl font-semibold">Lexical search </h1>
         <p className="col-span-4 col-start-2">
-          Keyword search uses BM25 to rank documents by the search terms they
+          Lexical search uses BM25 to rank documents by the search terms they
           contain. Rare terms count more, repeated matches give diminishing
           returns, and the score accounts for document length.
         </p>

@@ -50,7 +50,7 @@ function SearchView (){
                         ref={searchInput}
                         type="search"
                         className="min-w-0 grow"
-                        placeholder="Search"
+                        placeholder="Search for a specific topic you want to find experts on"
                         aria-label="Search for experts"
                         aria-keyshortcuts="Meta+K"
                         required
@@ -85,20 +85,7 @@ function SearchView (){
                     </button>
                 </div>
             </form>
-            {/*chat with DarIA Guidance Agent*/}
-                    <section className='flex justify-center m-16'>
-                        <Link to="/chat">
-                            <div className="aura aura-silver">
-                                <div className="card bg-base-100">
-                                    <div className="card-body">
-                                        <p className='font-extralight'>Chat with the AI guidance agent</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </Link>
-                    </section>
-                {/* </div>
-            </div> */}
+            {/*chat with Guidance Agent*/}
         </main>
     )
 }

@@ -78,7 +78,7 @@ function ChatView() {
         <div className="hero-content h-full min-h-0 w-full max-w-none flex-col px-0 text-center">
           <div className="aura aura-dual">
             <div className="card bg-base-100">
-              <h1 className="card-body max-w-lg shrink-0 py-2 text-5xl font-extralight">AI guidance agent</h1>
+              <h1 className="card-body max-w-lg shrink-0 py-2 text-3xl font-extralight">AI guidance agent</h1>
             </div>
           </div>
           <div ref={transcriptRef} className="min-h-0 w-full flex-1 overflow-y-auto wrap-anywhere px-2.5">
