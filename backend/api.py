@@ -114,7 +114,7 @@ async def chat(request: ChatRequest):
 @app.get("/semanticSearch")
 def semantic_search(
     q: str = Query(..., min_length=1, description="Search query"),
-    limit: int = Query(10, ge=1, le=100, description="Maximum number of experts"),
+    limit: int = Query(10, ge=1, le=MAX_RESULTS, description="Maximum number of experts"),
 ):
     if not q.strip():
         raise HTTPException(status_code=422, detail="Search query cannot be blank")
