@@ -74,7 +74,7 @@ function SearchView (){
                                 role="tooltip"
                                 className="invisible absolute left-0 top-full z-10 w-max max-w-56 rounded bg-neutral px-3 py-2 text-sm text-neutral-content shadow-md group-hover:visible group-focus-within:visible"
                             >
-                                Keyword search is the default when semantic search is off.
+                                Lexical search is the default when semantic search is off.
                             </span>
                         </div>
                         <input type="checkbox" checked={isSemantic} className="toggle" aria-label="Semantic search" onInput={() => setSemantic(!isSemantic)}/>
