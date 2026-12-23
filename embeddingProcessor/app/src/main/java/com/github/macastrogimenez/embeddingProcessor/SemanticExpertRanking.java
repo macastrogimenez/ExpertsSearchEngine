@@ -2,16 +2,23 @@ package com.github.macastrogimenez.embeddingProcessor;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.google.gson.Gson;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
+// import com.google.gson.Gson;
+// import java.io.IOException;
+// import java.nio.file.Files;
+// import java.nio.file.Path;
+import java.sql.DriverManager;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import org.springframework.beans.factory.annotation.Value;
+import java.util.Properties;
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
+// import org.checkerframework.checker.units.qual.t;
+// import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -21,22 +28,50 @@ public class SemanticExpertRanking {
 
     private final Map<String, String> names;
 
-    public SemanticExpertRanking(@Value("${SEMANTIC_PEOPLE_EXPORT:}") String exportPath) throws IOException {
+    public SemanticExpertRanking(/*@Value("${SEMANTIC_PEOPLE_EXPORT:}") String exportPath*/) throws Exception {
         names = new HashMap<>();
-        if (!exportPath.isBlank()) {
-            try (var reader = Files.newBufferedReader(Path.of(exportPath))) {
-                PersonExport people = new Gson().fromJson(reader, PersonExport.class);
-                for (Person person : people.items()) {
-                    if (person.name() != null) {
-                        String fullName = (part(person.name().firstName()) + " "
-                            + part(person.name().lastName())).trim();
-                        if (!fullName.isEmpty()) {
-                            names.put(person.uuid(), fullName);
-                        }
+        String host = System.getenv("DB_HOST");
+        String database = System.getenv("DB_NAME");
+        String username = System.getenv("DB_USERNAME");
+        String password = System.getenv("DB_PASSWORD");
+        String url =
+                "jdbc:aws-wrapper:postgresql://" +
+                host +
+                ":5432/" +
+                database;
+
+        Properties connectionProperties = new Properties();
+        connectionProperties.setProperty("user", username);
+        connectionProperties.setProperty("password", password);
+        connectionProperties.setProperty(
+            "sslmode", System.getenv().getOrDefault("DB_SSLMODE", "prefer")
+                );
+                try (Connection connection =
+                            DriverManager.getConnection(
+                                    url,
+                                    connectionProperties))
+                    {   
+                        try(
+                                Statement statement = connection.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY);
+                                ResultSet resultPersons = statement.executeQuery(
+                                    """ 
+                                    SELECT uuid, firstname, lastname
+                                    FROM prod.person;
+                                    """);
+                            )
+                            {
+                                while(resultPersons.next()) {
+        
+                                    String uuid = resultPersons.getString(1).trim();
+                                    String firstName = resultPersons.getString(2).trim();
+                                    String lastName = resultPersons.getString(3).trim();
+
+                                    String fullName = firstName + " " + lastName;
+                                    names.put(uuid, fullName);
+                                }   
+                            }
+                        
                     }
-                }
-            }
-        }
     }
 
     public Response rank(String query, List<VectorSearchResult> hits, int limit) {
@@ -102,7 +137,9 @@ public class SemanticExpertRanking {
 
     private record DocumentKey(String type, String id) {}
     private record Candidate(String id, double score, List<Evidence> evidence) {}
-    private record PersonExport(List<Person> items) {}
+    //private record PersonExport(List<Person> items) {}
     private record Person(String uuid, Name name) {}
     private record Name(String firstName, String lastName) {}
+
+
 }

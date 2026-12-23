@@ -1,9 +1,11 @@
 
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+
+const navigationLinkClassName = ({ isActive }: { isActive: boolean }) =>
+    `flex h-12 min-w-40 items-center justify-center whitespace-nowrap border-b px-3 py-0 ${isActive ? "underline underline-offset-6" : "border-transparent"}`;
 
 function Navbar (){
     const navigate = useNavigate();
-    const { pathname } = useLocation();
 
     return (
         <>
@@ -15,30 +17,24 @@ function Navbar (){
                         </div>  
                     </div>
                     <Link to={'/'}>
-                    <button className="btn btn-ghost text-xl">ITU - Experts Search Engine</button>
+                    <button className="btn btn-ghost text-xl" key="titleButton">ITU - Experts Search Engine</button>
                     </Link>
                 </div>
                 <div className="navbar-center hidden lg:flex">
                     <ul className="menu menu-horizontal flex flex-nowrap justify-around content-center items-center gap-4 px-1">
-                        {pathname !== "/" && (
-                            <li><Link to={"/"} className="flex h-12 min-w-40 items-center justify-center whitespace-nowrap px-3 py-0">Search</Link></li>
-                        )}
-                        {pathname !== "/chat" && (
-                            <li>
-                                <Link to="/chat" className="flex h-12 min-w-40 items-center justify-center whitespace-nowrap px-3 py-0">
-                                    <div className="aura aura-silver">
-                                        <div className="card bg-base-100">
-                                            <div className="card-body px-3 py-2">
-                                                <p className='font-extralight'>AI guidance agent</p>
-                                            </div>
+                        <li><NavLink to="/" end className={navigationLinkClassName}>Search</NavLink></li>
+                        <li>
+                            <NavLink to="/chat" end className={navigationLinkClassName}>
+                                <div className="aura aura-silver">
+                                    <div className="card bg-base-100">
+                                        <div className="card-body px-3 py-2">
+                                            <p className='font-extralight'>AI guidance agent</p>
                                         </div>
                                     </div>
-                                </Link>
-                            </li>
-                        )}
-                        {pathname !== "/about" && (
-                            <li><Link to={"/about"} className="flex h-12 min-w-40 items-center justify-center whitespace-nowrap px-3 py-0">About</Link></li>
-                        )}
+                                </div>
+                            </NavLink>
+                        </li>
+                        <li><NavLink to="/about" end className={navigationLinkClassName}>About</NavLink></li>
                     </ul>
                 </div>
                 <div className="navbar-end">
