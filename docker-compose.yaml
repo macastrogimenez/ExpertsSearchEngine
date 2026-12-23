@@ -39,14 +39,11 @@ services:
       # The separate Milvus stack joins the shared application network.
       MILVUS_URL: ${MILVUS_URL:-http://milvus:19530}
       MILVUS_TOKEN: ${MILVUS_TOKEN:-root:Milvus}
-      SEMANTIC_PEOPLE_EXPORT: /app/data/persons.JSON
       DB_HOST: ${DB_HOST:-}
       DB_NAME: ${DB_NAME:-}
       DB_USERNAME: ${DB_USERNAME:-}
       DB_PASSWORD: ${DB_PASSWORD:-}
       DB_SSLMODE: ${DB_SSLMODE:-prefer}
-    volumes:
-      - "./data collection/PureJSONs/persons.JSON:/app/data/persons.JSON:ro"
     depends_on:
       - ollama
     extra_hosts:
